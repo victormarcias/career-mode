@@ -76,9 +76,9 @@ out and submit it directly, without asking for confirmation field by field:
 
 **When stuck** (a captcha, a sign-in, a click or a field you can't do, a step
 you don't understand), don't close anything or give up on the page: leave the
-form open in Claude in Chrome with everything you could fill in, bring that tab
-to the front, and tell the user exactly what is left to click or type. They do
-it themselves; when they say it is done, check the confirmation (step 8) and
+form open in the Chrome extension with everything you could fill in, bring that
+tab to the front, and tell the user exactly what is left to click or type. They
+do it themselves; when they say it is done, check the confirmation (step 8) and
 report it as submitted.
 
 **Report back** to the caller: submitted (with what the confirmation said), or

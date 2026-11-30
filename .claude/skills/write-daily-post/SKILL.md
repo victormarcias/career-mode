@@ -105,11 +105,11 @@ post already shown goes straight to the steps below.
    text file in it.
 4.  Run
    `.claude/skills/write-daily-post/generate_daily_image.py <post_text_file> profile/daily-posts/<name>.png`
-   from this repo's root. It calls the Gemini API (reading `GEMINI_API_KEY` from
+   from this repo's root. It calls the image API (reading `GEMINI_API_KEY` from
    this repo's own `.env`, gitignored) and prints the path of the image it
-   wrote. If it fails (an error, or Gemini answers with text and no image), say
+   wrote. If it fails (an error, or the API answers with text and no image), say
    so in one line, delete nothing yet and **make the image yourself**, with no
-   second try at Gemini: draw a 1080×1080 SVG in the temporary directory (the
+   second try at the API: draw a 1080×1080 SVG in the temporary directory (the
    post's key sentence or two as large text on a plain dark background with one
    accent colour, nothing cut off or crowded), render it with
    `qlmanage -t -s 1080 -o <dir> <file>.svg` (macOS; it writes

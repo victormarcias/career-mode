@@ -6,7 +6,7 @@ Linux, Python 3.10+, `git`, `curl`, `gh`), starts the app with `./start.sh`,
 offers to keep the copy as a public fork or a private repo after checking that
 `profile/`, `data/` and `.env` are ignored, and then asks one question at a time
 for the CV, the profile (through `/read-cv`), the messages, the picture, the
-email account, the Google Calendar ID and the Gemini key.
+email account, the Google Calendar ID and the image API key.
 
 Keys and addresses go to the API in a request body and are never repeated back,
 nothing personal goes in a tracked file, and it never commits or pushes unless

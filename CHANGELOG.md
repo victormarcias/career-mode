@@ -24,7 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   for each board's page once and keeps a record of each platform in
   `profile/job_boards.md`.
 - **`/ui`:** makes a small change to the look of the app (a color, an emoji, a
-  text) on Haiku, keeping the texts in both languages and the colors distinct.
+  text) on the cheapest model, keeping the texts in both languages and the
+  colors distinct.
 
 ### Changed
 
@@ -39,7 +40,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   workflow experiment, an architecture note or a case study from the user's
   own work; an off-topic subject is written from that angle, and rants and
   bare memes are out.
-- **Routine skills run on Sonnet:** `/wake-up`, `/links-inbox`,
+- **Routine skills run on a mid-tier model:** `/wake-up`, `/links-inbox`,
   `/apply-pending`, `/apply-email`, `/apply-site`, `/digest-email`,
   `/reply-rejected`, `/reply-recruiter` and `/write-daily-post` set
   `model: sonnet`, so they run faster and cheaper whatever the session's model.
@@ -152,7 +153,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Looks the link up first, so the same JD Post is not applied to twice.
   - Chooses the channel from what the JD Post says, writes the email subject and picks the message in the JD Post's language.
   - Works through the pending queue when run without a link.
-  - Reads LinkedIn JD Posts, with WebFetch first and then in Claude in Chrome, and opens Chrome for any other page it cannot read.
+  - Reads LinkedIn JD Posts, with WebFetch first and then in the Chrome extension, and opens Chrome for any other page it cannot read.
 - **`/apply-email` and `/apply-site`:** both report whether the application was sent or why it stopped. `/apply-site` stops at captchas and accounts to create, leaves the form open when stuck, and answers form questions on its own.
 - **`/reply-recruiter`:** one Calendar entry per conversation, only the technologies the recruiter asks about, and no need to read another skill.
 - **`/setup`:** offers the backup's `outreach.md` and can send a test email to the user's own address.

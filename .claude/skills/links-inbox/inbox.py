@@ -99,7 +99,7 @@ def telegram(token, method, **params):
     except urllib.error.HTTPError as error:  # the URL holds the token: never show it
         if error.code == 409:
             raise SystemExit("Telegram says another program is already reading this bot's messages "
-                             "(a webhook, or Claude Code's Telegram channel). Stop that one first.")
+                             "(a webhook, or the agent's Telegram channel). Stop that one first.")
         raise SystemExit("Telegram answered %s for %s." % (error.code, method))
     except urllib.error.URLError as error:
         raise SystemExit("Could not reach Telegram: %s" % error.reason)

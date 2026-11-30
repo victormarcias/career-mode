@@ -17,10 +17,10 @@ Try it with fantasy data, no setup needed: **[victormarcias.online/demo/career-m
 ## Quick start
 
 1. **Fork it** on GitHub (`gh repo fork --clone --remote`) and go into the folder.
-2. Open it in **Claude Code** and run `/setup`: it starts the app and asks for your CV, messages, picture and calendar, one question at a time (each skippable).
+2. Open it in **a coding agent** and run `/setup`: it starts the app and asks for your CV, messages, picture and calendar, one question at a time (each skippable).
 3. Open <http://localhost:8333>.
 
-Nothing personal leaves your computer: git ignores `profile/`, `data/`, `backup/` and `.env`. Without Claude Code the app still runs as a tracker.
+Nothing personal leaves your computer: git ignores `profile/`, `data/`, `backup/` and `.env`. Without an agent the app still runs as a tracker.
 
 ```bash
 ./start.sh   # starts it in the background (Python 3.10+)
@@ -98,7 +98,7 @@ In `.claude/skills/`, each with its own README:
 - `reply`: drafts the reply to a recruiter who wrote first (`--short` for the plain message) and logs it in the Calendar
 - `digest-email`: sorts your recent Gmail, answers and logs the rejections, hands the recruiters to `reply`, tags the interviews, follows up the applications that went quiet and shows a table of what it did
 - `submit-profile`: fills candidate portals from your profile
-- `ui`: makes a small change to the look of the app (a color, an emoji, a text), on Haiku
+- `ui`: makes a small change to the look of the app (a color, an emoji, a text), on the cheapest model
 - `commit`: commits your changes on the current branch, short and under your name
 
 ## Backups

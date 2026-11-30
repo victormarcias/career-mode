@@ -234,7 +234,7 @@
   "outreach.intro": "Saved message templates for reaching out, applying and following up.",
   "outreach.none": "No messages found in outreach.md.",
   "profile.bannerTitle": "This is the example profile: an invented person.",
-  "profile.bannerText": "Filling it with your own data is optional, but the skills use it to fill every form and to write to recruiters. Run this in Claude Code (profile/README.md explains the rest):",
+  "profile.bannerText": "Filling it with your own data is optional, but the skills use it to fill every form and to write to recruiters. Run this in a coding agent (profile/README.md explains the rest):",
   "profile.noSections": "No sections found in profile.md.",
   "profile.errServer": "The server answered {status}.",
   "profile.errLoad": "Could not load the profile: {message}",

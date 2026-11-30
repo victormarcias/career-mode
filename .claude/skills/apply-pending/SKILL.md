@@ -46,8 +46,8 @@ How a JD Post is read:
    path.
 2.  **If that gives no JD Post text** (a login wall, an error, a post that only
    renders in a browser), open that same post, still without its query string,
-   with **Claude in Chrome** (`mcp__claude-in-chrome__*`, loaded in one
-   ToolSearch call) in a new tab, read its text and close the tab. Only that
+   with the **Chrome extension** (`mcp__claude-in-chrome__*`, loaded in
+   one ToolSearch call) in a new tab, read its text and close the tab. Only that
    page: no clicks, no scrolling through feeds, no following links to the
    author's profile or the company.
 3.  If the post still gives no text (it was deleted), ask the user to paste the
@@ -67,9 +67,9 @@ how long ago it was posted ("1w" is a week).
   row says "Noted for /submit-profile".
 -  **When stuck on any other page** (a company's careers page, an ATS, a
   recruiter's own site: WebFetch returns nothing, an app that only renders in a
-  browser, a login wall, a page that needs a click), open it with **Claude in
-  Chrome** in a new tab and read it there, instead of stopping to ask the user.
-  The user is not asked to paste what a browser can read.
+  browser, a login wall, a page that needs a click), open it with the **Chrome
+  extension** in a new tab and read it there, instead of stopping to ask the
+  user. The user is not asked to paste what a browser can read.
 
 ## The core process, for one link
 

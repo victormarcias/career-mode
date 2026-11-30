@@ -66,7 +66,7 @@ run, so a run cut short keeps what it found.
    a skip). A platform that has an entry is never asked about again; if its page
    stopped working, find the jobs page from the platform's own menu, fix the
    link in the record, and say so in the report.
-3.  Open each board in **Claude in Chrome** (`mcp__claude-in-chrome__*`, all
+3.  Open each board in the **Chrome extension** (`mcp__claude-in-chrome__*`, all
    needed tools loaded in one ToolSearch call), in a new tab of the user's own
    session, one platform at a time. If the board asks to sign in, leave that tab
    open and go on with the next platform: the user signs in themselves (never

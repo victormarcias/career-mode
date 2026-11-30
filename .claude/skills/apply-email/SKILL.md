@@ -9,7 +9,7 @@ model: sonnet
 The sender is the address of the `EMAIL_ADDRESS` and `EMAIL_PASSWORD` settings
 (Settings, or `/setup`; Gmail by default, any provider with an SMTP server
 through `EMAIL_SMTP_HOST` and `EMAIL_SMTP_PORT`), and the app sends through it
-itself: no browser, no Claude in Chrome. The contact email, the user's name and
+itself: no browser, no browser extension. The contact email, the user's name and
 the expected salary range come from `profile/profile.md`, and the CV from the
 `CV_PDF_PATH` setting (a file); read them at run time. A value that says
 `(not set)` is asked of the user, never guessed.

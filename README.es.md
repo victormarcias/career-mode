@@ -17,10 +17,10 @@ Probala con datos inventados, sin instalar nada: **[victormarcias.online/demo/ca
 ## Empezar rápido
 
 1. **Haz un fork** en GitHub (`gh repo fork --clone --remote`) y entra en la carpeta.
-2. Ábrela en **Claude Code** y ejecuta `/setup`: inicia la app y te pide el CV, los mensajes, la foto y el calendario, una pregunta a la vez (cada una se puede omitir).
+2. Ábrela en **un agente de código** y ejecuta `/setup`: inicia la app y te pide el CV, los mensajes, la foto y el calendario, una pregunta a la vez (cada una se puede omitir).
 3. Abre <http://localhost:8333>.
 
-Nada personal sale de tu computadora: git ignora `profile/`, `data/`, `backup/` y `.env`. Sin Claude Code la app igual funciona como seguidor.
+Nada personal sale de tu computadora: git ignora `profile/`, `data/`, `backup/` y `.env`. Sin un agente la app igual funciona como seguidor.
 
 ```bash
 ./start.sh   # la inicia en segundo plano (Python 3.10+)
@@ -98,7 +98,7 @@ En `.claude/skills/`, cada uno con su README:
 - `reply`: arma la respuesta a un recruiter que escribió primero (`--short` para el mensaje tal cual) y la registra en el Calendar
 - `digest-email`: ordena tu Gmail reciente, responde y registra los rechazos, le pasa los recruiters a `reply`, etiqueta las entrevistas, hace el seguimiento de las postulaciones sin respuesta y muestra una tabla de lo que hizo
 - `submit-profile`: completa portales de candidatos con tu perfil
-- `ui`: hace un cambio chico al aspecto de la app (un color, un emoji, un texto), con Haiku
+- `ui`: hace un cambio chico al aspecto de la app (un color, un emoji, un texto), con el modelo más barato
 - `commit`: commitea tus cambios en la rama actual, corto y a tu nombre
 
 ## Backups

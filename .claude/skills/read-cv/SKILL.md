@@ -69,9 +69,9 @@ from it, and ask before changing any.
 **Never from the CV, and never changed on a re-run:** the rest of the profile,
 which is the user's own decisions: the order of roles and stack, what they are
 not interested in, work preferences, compensation and the salary range, the
-expertise levels, birthdate, the Google account Claude operates, chat language,
-the portals where they already have a profile, and the rules for presenting
-them.
+expertise levels, birthdate, the Google account the agent operates, chat
+language, the portals where they already have a profile, and the rules for
+presenting them.
 
 ## 4. Ask for what the CV doesn't have
 
@@ -90,8 +90,8 @@ their own `profile.md` is kept and not asked again.
   GitHub, the website.
 -  **Personal:** birthdate (some portals ask; optional), citizenship or work
   authorization if the CV doesn't say.
--  **Setup for Claude:** the Google account Claude operates (the one signed in
-  to the connected Chrome), and the chat language.
+-  **Setup for the agent:** the Google account the agent operates (the one
+  signed in to the connected Chrome), and the chat language.
 -  **Roles:** the roles to put first, in priority order. Propose them from the
   titles in the CV.
 -  **Stack:** the technologies to choose first when a form limits them, in

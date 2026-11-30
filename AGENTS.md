@@ -14,7 +14,7 @@ next to its `SKILL.md`.
   is always that file, and the backups always go to `backup/` (gitignored).
 - `.env` (gitignored, template in `.env.example`) holds what the app needs and
   `profile/profile.md` doesn't have: the language of the app (`APP_LANGUAGE`,
-  `en` by default or `es`), the Gemini key (`GEMINI_API_KEY`) a private skill
+  `en` by default or `es`), the image API key (`GEMINI_API_KEY`) a private skill
   uses to draw images, the address, password and SMTP server the applications
   are emailed with (`EMAIL_ADDRESS`, `EMAIL_PASSWORD`, `EMAIL_SMTP_HOST`,
   `EMAIL_SMTP_PORT`, through `POST /api/mail/send` and `server/app/mailer.py`),

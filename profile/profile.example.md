@@ -13,7 +13,7 @@ The personal data the skills read, with an invented person as the example. On th
 - **Preferred contact method:** Email
 - **Birthdate:** 01/15/1990 (some portals ask)
 - **Phone, portal format (no spaces):** +15550100199
-- **Google account operated by Claude (the connected Chrome session):** juan.perez.jobs (email is sent from there)
+- **Google account operated by the agent (the connected Chrome session):** juan.perez.jobs (email is sent from there)
 - **Chat language:** English
 - **LinkedIn:** [linkedin.com/in/juan-perez-example](https://www.linkedin.com/in/juan-perez-example)
 - **GitHub:** github.com/juan-perez-example

@@ -75,9 +75,9 @@ echo $! > "$PIDFILE"
 for _ in $(seq 1 100); do
   curl -s -o /dev/null "http://127.0.0.1:$PORT/" && {
     echo "${GREEN}🚀 Started at ${BOLD}http://localhost:$PORT${RESET}${GREEN} (PID $(cat "$PIDFILE")). 📚 API docs: http://localhost:$PORT/docs${RESET}"
-    # still the example: say what comes next (the setup is a skill, so it needs Claude Code)
+    # still the example: say what comes next (the setup is a skill, so it needs a coding agent)
     if cmp -s profile/profile.md profile/profile.example.md 2>/dev/null; then
-      echo "${YELLOW}👋 Your profile is still the example: open Claude Code in this folder and run ${BOLD}/setup${RESET}${YELLOW}.${RESET}"
+      echo "${YELLOW}👋 Your profile is still the example: open a coding agent in this folder and run ${BOLD}/setup${RESET}${YELLOW}.${RESET}"
     fi
     exit 0
   }

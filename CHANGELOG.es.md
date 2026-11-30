@@ -25,8 +25,8 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
   pide una sola vez la página de cada bolsa y guarda un registro de cada
   plataforma en `profile/job_boards.md`.
 - **`/ui`:** hace un cambio chico al aspecto de la app (un color, un emoji, un
-  texto) con Haiku, manteniendo los textos en ambos idiomas y los colores
-  distinguibles.
+  texto) con el modelo más barato, manteniendo los textos en ambos idiomas y
+  los colores distinguibles.
 
 ### Cambiado
 
@@ -41,11 +41,11 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
   experimento con flujos de AI, una nota de arquitectura o un caso del propio
   trabajo del usuario; un tema fuera de eso se escribe desde ese ángulo, y
   quedan afuera las quejas y los memes sin contenido.
-- **Los skills de rutina corren en Sonnet:** `/wake-up`, `/links-inbox`,
-  `/apply-pending`, `/apply-email`, `/apply-site`, `/digest-email`,
-  `/reply-rejected`, `/reply-recruiter` y `/write-daily-post` fijan
-  `model: sonnet`, así corren más rápido y más barato con cualquier modelo de
-  la sesión.
+- **Los skills de rutina corren en un modelo intermedio:** `/wake-up`,
+  `/links-inbox`, `/apply-pending`, `/apply-email`, `/apply-site`,
+  `/digest-email`, `/reply-rejected`, `/reply-recruiter` y `/write-daily-post`
+  fijan `model: sonnet`, así corren más rápido y más barato con cualquier
+  modelo de la sesión.
 
 ## [0.3.0] - 2026-11-12
 
@@ -156,7 +156,7 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
   - Busca primero el link, para no aplicar dos veces al mismo JD Post.
   - Elige el canal según lo que dice el JD Post, escribe el asunto del email y elige el mensaje en el idioma del JD Post.
   - Procesa la cola de pendientes cuando se ejecuta sin un link.
-  - Lee JD Posts de LinkedIn, primero con WebFetch y después en Claude in Chrome, y abre Chrome para cualquier otra página que no pueda leer.
+  - Lee JD Posts de LinkedIn, primero con WebFetch y después en la extensión de Chrome, y abre Chrome para cualquier otra página que no pueda leer.
 - **`/apply-email` y `/apply-site`:** ambos informan si la aplicación se envió o por qué se detuvo. `/apply-site` se detiene ante captchas y cuentas por crear, deja el formulario abierto cuando se atasca y responde por sí mismo las preguntas del formulario.
 - **`/reply-recruiter`:** una entrada de Calendar por conversación, solo las tecnologías por las que pregunta el recruiter, y sin necesidad de leer otro skill.
 - **`/setup`:** ofrece el `outreach.md` del backup y puede enviar un email de prueba a la dirección del propio usuario.

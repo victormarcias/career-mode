@@ -23,7 +23,7 @@ A few things live in Settings (the app) instead: your CV (`CV_PDF_PATH`, a PDF o
 
 ## Fill `profile.md` from your CV
 
-In Claude Code, the `/read-cv` skill does most of it. Give it your CV as a PDF,
+The `/read-cv` skill does most of it. Give it your CV as a PDF,
 a path or a link to the PDF:
 
 ```
@@ -39,7 +39,7 @@ What it does:
   details and links, your languages, a draft bio and the years per technology
   (worked out from the roles' dates).
 - From you: the rest, which are your own decisions: contact details and links,
-  birthdate, the Google account Claude operates, the order of roles and stack
+  birthdate, the Google account the agent operates, the order of roles and stack
   you want, what you don't want, work shift, salary range, expertise levels,
   your portals and, if you want, the rules for how to present you (for
   instance, not overselling what you are still learning). It asks for whatever is missing in
@@ -68,7 +68,7 @@ Follow profile/profile.example.md: same sections, same field names.
   has none, from what that role's text names), never from other roles.
 - Work out the years per technology from the roles' dates.
 - Do not invent anything. For what the CV can't tell (my preferences,
-  salary range, birthdate, the Google account Claude
+  salary range, birthdate, the Google account the agent
   operates, chat language, and, if I want, rules for presenting me) ask me, in
   one list.
 - Show me what you will change and wait for my OK before saving.
@@ -101,7 +101,7 @@ Placeholders, filled in by you or by a skill when it uses the message:
 ### The format
 
 `outreach.md` is plain markdown. A good place to write the messages is a
-document (Google Docs, Claude Docs...) with the same headings, and an AI copies
+document (Google Docs or similar) with the same headings, and an AI copies
 them in. Don't paste a document's own markdown export as it is: Google's turns
 the code blocks into plain paragraphs and escapes characters like `_` and `!`.
 
@@ -153,7 +153,7 @@ that is still a placeholder is not sent: the skills stop and ask you to write it
 ## Keep a backup (optional)
 
 `profile/` is not in git, so it exists only on this computer. A document is a
-good backup: paste `profile.md` into one (Google Docs, Claude Docs...), or ask
+good backup: paste `profile.md` into one (Google Docs or similar), or ask
 the AI to create it from the file. To restore, give the AI the document and ask
 it to rewrite `profile.md` from it, comparing with the current one first.
 

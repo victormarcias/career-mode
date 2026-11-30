@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "Set up career-mode for the person who just forked or cloned it: check the requirements, start the app, offer to keep their copy as a fork or as a private repo, then walk through the personal setup (CV and profile, messages, picture, Google Calendar, Gemini key) one question at a time, each with options and a way to skip. Use whenever the user says \"set this up\", \"setup\", \"first time\" or \"get me started\", or invokes /setup. Safe to run again: it skips what is already done."
+description: "Set up career-mode for the person who just forked or cloned it: check the requirements, start the app, offer to keep their copy as a fork or as a private repo, then walk through the personal setup (CV and profile, messages, picture, Google Calendar, image API key) one question at a time, each with options and a way to skip. Use whenever the user says \"set this up\", \"setup\", \"first time\" or \"get me started\", or invokes /setup. Safe to run again: it skips what is already done."
 model: opus
 ---
 
@@ -166,11 +166,11 @@ works if the calendar is public with "See all event details", or its secret
 address in iCal format, which also works for a private one. Set
 `GOOGLE_CALENDAR_ID` the same way as the CV link, as a secret.
 
-**g. Gemini key** (optional). "Do you want the daily post to come with an
+**g. Image API key** (optional). "Do you want the daily post to come with an
 image?" If yes, ask for the API key and set `GEMINI_API_KEY` as a secret.
 
 **h. The browser** (only for web forms). `/apply-site` fills the application
-forms of other sites by driving the user's Chrome through the Claude in Chrome
+forms of other sites by driving the user's Chrome through the agent's Chrome
 extension; emails do not need it. Tell them so, and ask whether they have it; if
 not, say where it is set up and that everything else works without it.
 
@@ -179,7 +179,7 @@ not, say where it is set up and that everything else works without it.
 - Open the app: `open http://localhost:8333` on macOS, `xdg-open` on Linux.
 -  Say, in a short list, what was set and what was skipped, and where each
   skipped thing is done later: Settings (CV file, email address and password,
-  Google Calendar ID, Gemini key, picture, database and backup folders),
+  Google Calendar ID, image API key, picture, database and backup folders),
   `profile/profile.md` or `/read-cv` (the profile), `profile/outreach.md` (the
   messages), or running `/setup` again.
 -  Remind them the app is started with `./start.sh` and stopped with

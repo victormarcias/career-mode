@@ -234,7 +234,7 @@
   "outreach.intro": "Plantillas de mensajes guardadas para contactar, aplicar y hacer seguimiento.",
   "outreach.none": "No se encontraron mensajes en outreach.md.",
   "profile.bannerTitle": "Este es el perfil de ejemplo: una persona inventada.",
-  "profile.bannerText": "Completarlo con tus datos es opcional, pero los skills lo usan para completar cada formulario y escribirle a los recruiters. Ejecuta esto en Claude Code (profile/README.md explica el resto):",
+  "profile.bannerText": "Completarlo con tus datos es opcional, pero los skills lo usan para completar cada formulario y escribirle a los recruiters. Ejecuta esto en un agente de código (profile/README.md explica el resto):",
   "profile.noSections": "No se encontraron secciones en profile.md.",
   "profile.errServer": "El servidor respondió {status}.",
   "profile.errLoad": "No se pudo cargar el perfil: {message}",
