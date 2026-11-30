@@ -109,12 +109,12 @@ post already shown goes straight to the steps below.
    this repo's own `.env`, gitignored) and prints the path of the image it
    wrote. If it fails (an error, or the API answers with text and no image), say
    so in one line, delete nothing yet and **make the image yourself**, with no
-   second try at the API: draw a 1080×1080 SVG in the temporary directory (the
+   second try at the API: draw a square SVG in the temporary directory (the
    post's key sentence or two as large text on a plain dark background with one
    accent colour, nothing cut off or crowded), render it with
-   `qlmanage -t -s 1080 -o <dir> <file>.svg` (macOS; it writes
-   `<file>.svg.png`), open the PNG to check the text fits, and save it as
-   `profile/daily-posts/<name>.png`.
+   `.claude/skills/write-daily-post/generate_daily_image.py --svg <file>.svg
+   profile/daily-posts/<name>.png` (macOS; the script sets the size), and open
+   the PNG to check the text fits.
 5.  Copy the image to `~/Downloads` too (without overwriting a file there) — the
    user expects to find it there — and delete the temporary directory.
 6.  Deliver it to the user as a downloadable attachment (`display: "attach"`) —

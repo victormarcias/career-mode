@@ -11,8 +11,8 @@ reminds that a link goes in the first comment, never in the post, and when there
 is one it gives that comment ready to paste.
 
 Then it asks whether to generate the image; if so, it makes it with the repo's
-`generate_daily_image.py` (an image API, key in `.env`), saves it next to
-the post, shows the text again and copies it to `~/Downloads`. When the API
-gives no image, it draws one itself as an SVG rendered to PNG; an image the
+`generate_daily_image.py` (an image API, key in `.env`), saves it at 512×512
+next to the post, shows the text again and copies it to `~/Downloads`. When the
+API gives no image, it draws one itself as an SVG rendered to PNG; an image the
 user calls wrong is discarded. It never posts anywhere. It touches
 `profile/daily-posts/` and the image API. Instructions: [SKILL.md](SKILL.md).
