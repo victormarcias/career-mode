@@ -25,6 +25,7 @@ def test_the_image_is_asked_for_square_and_saved_at_512():
     assert image.SIZE == 512
     payload = image.build_payload('An invented post.')
     assert payload['generationConfig']['imageConfig']['aspectRatio'] == '1:1'
+    assert payload['generationConfig']['responseModalities'] == ['IMAGE']
     assert payload['contents'][0]['parts'][0]['text'] == 'An invented post.'
 
 
@@ -37,3 +38,21 @@ def test_svg_only_renders_the_drawing_and_calls_no_api(monkeypatch, capsys):
     assert calls == [('a.svg', 'a.png')]
     assert capsys.readouterr().out.strip() == 'a.png'
 
+
+def test_no_image_from_gemini_exits_without_writing(monkeypatch, tmp_path):
+    post = tmp_path / 'post.txt'
+    post.write_text('An invented post.')
+    out = tmp_path / 'out.png'
+
+    def gemini(prompt, key):
+        raise image.NoImage('no image in the answer')
+
+    monkeypatch.setenv('GEMINI_API_KEY', 'test-key')
+    monkeypatch.setattr(image, 'load_env', lambda path: {})
+    monkeypatch.setattr(image, 'gemini_image', gemini)
+    monkeypatch.setattr(image.sys, 'argv', ['x', str(post), str(out)])
+    try:
+        image.main()
+    except SystemExit as e:
+        assert e.code == 1
+    assert not out.exists()

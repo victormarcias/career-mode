@@ -42,10 +42,17 @@ def load_env(path):
     return env
 
 
+class NoImage(Exception):
+    """The API answered with an error or with no image."""
+
+
 def build_payload(prompt):
     return {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"imageConfig": {"aspectRatio": "1:1"}},
+        "generationConfig": {
+            "responseModalities": ["IMAGE"],  # else it may answer text only
+            "imageConfig": {"aspectRatio": "1:1"},
+        },
     }
 
 
@@ -83,64 +90,76 @@ def render_svg(svg_path, png_path, size=SIZE):
     resize_square(png_path, size)
 
 
+def post_json(url, headers, payload):
+    """POSTs the payload with curl; the keys go in through stdin, never argv."""
+    config = "".join(f'header = "{h}"\n' for h in headers)
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as body:
+        json.dump(payload, body)
+    try:
+        result = subprocess.run(
+            ["curl", "-sS", url, "-K", "-",
+             "-H", "Content-Type: application/json", "-d", f"@{body.name}"],
+            input=config, capture_output=True, text=True,
+        )
+    finally:
+        os.unlink(body.name)
+    if result.returncode != 0:
+        raise NoImage(f"curl failed: {result.stderr.strip()}")
+    try:
+        return json.loads(result.stdout)
+    except ValueError:
+        raise NoImage(f"not JSON: {result.stdout[:300]}")
+
+
+def gemini_image(prompt, api_key):
+    url = ("https://generativelanguage.googleapis.com/v1beta/models/"
+           f"{MODEL}:generateContent")
+    data = post_json(url, [f"x-goog-api-key: {api_key}"], build_payload(prompt))
+    if "error" in data:
+        raise NoImage(f"error: {json.dumps(data['error'])[:500]}")
+    for candidate in data.get("candidates", []):
+        for part in candidate.get("content", {}).get("parts", []):
+            if "inlineData" in part:
+                return base64.b64decode(part["inlineData"]["data"])
+    raise NoImage(f"no image in the answer: {json.dumps(data)[:500]}")
+
+
 def main():
     if len(sys.argv) == 4 and sys.argv[1] == "--svg":
         render_svg(sys.argv[2], sys.argv[3])
         print(sys.argv[3])
         return
     if len(sys.argv) < 2:
-        print("Usage: generate_daily_image.py <post_text_file> [output_path]", file=sys.stderr)
+        print("Usage: generate_daily_image.py <post_text_file> [output_path]",
+              file=sys.stderr)
         sys.exit(1)
 
     post_path = sys.argv[1]
     out_path = sys.argv[2] if len(sys.argv) > 2 else "/tmp/daily-post-image.png"
 
-    repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    here = os.path.abspath(__file__)
+    repo_root = here
+    for _ in range(4):  # <repo>/.claude/skills/write-daily-post/<this file>
+        repo_root = os.path.dirname(repo_root)
     env = load_env(os.path.join(repo_root, ".env"))
     api_key = env.get("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY")
     if not api_key:
-        print("GEMINI_API_KEY not found in .env or environment.", file=sys.stderr)
+        print("GEMINI_API_KEY not found in .env or environment.",
+              file=sys.stderr)
         sys.exit(1)
 
     with open(post_path) as f:
-        post_text = f.read().strip()
+        prompt = f"{PROMPT_PREFIX}\n\n{f.read().strip()}"
 
-    prompt = f"{PROMPT_PREFIX}\n\n{post_text}"
-
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
-    payload = build_payload(prompt)
-
-    result = subprocess.run(
-        [
-            "curl", "-sS", url,
-            "-H", "Content-Type: application/json",
-            "-H", f"x-goog-api-key: {api_key}",
-            "-d", "@-",
-        ],
-        input=json.dumps(payload),
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode != 0:
-        print(f"curl failed: {result.stderr}", file=sys.stderr)
+    try:
+        img_bytes = gemini_image(prompt, api_key)
+    except NoImage as e:
+        print(f"Gemini gave no image ({e})", file=sys.stderr)
         sys.exit(1)
-
-    data = json.loads(result.stdout)
-    if "error" in data:
-        print(f"Gemini API error: {json.dumps(data['error'], indent=2)}", file=sys.stderr)
-        sys.exit(1)
-
-    for part in data["candidates"][0]["content"]["parts"]:
-        if "inlineData" in part:
-            img_bytes = base64.b64decode(part["inlineData"]["data"])
-            with open(out_path, "wb") as f:
-                f.write(img_bytes)
-            resize_square(out_path)
-            print(out_path)
-            return
-
-    print("No image in response:", json.dumps(data, indent=2), file=sys.stderr)
-    sys.exit(1)
+    with open(out_path, "wb") as f:
+        f.write(img_bytes)
+    resize_square(out_path)
+    print(out_path)
 
 
 if __name__ == "__main__":
