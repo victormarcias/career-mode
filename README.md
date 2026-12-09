@@ -6,7 +6,7 @@ A private, single-user job search tracker that runs on your own computer: one SQ
 
 ## Live demo
 
-Try it with fantasy data, no setup needed: **[victormarcias.online/demo/career-mode](https://victormarcias.online/demo/career-mode)**.
+Try it with fantasy data, no setup needed: **[victormarcias.github.io/career-mode](https://victormarcias.github.io/career-mode/)**.
 
 ## Stack
 

@@ -29,6 +29,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Demo on GitHub Pages:** the public demo is now a static,
+  read-only build (`demo/build_static.py`, published by
+  `.github/workflows/demo.yml`) whose dates move to the visitor's today, so it
+  no longer fails on Mondays and Tuesdays.
 - **Archive notes:** archiving a company by hand (its card, its event form or Follow Up) writes its note in the notes format, starting with 🗒️.
 - **Event notes:** the skills write them as a list, the recruiter on its `Recruiter:` line and then one emoji line per fact (role, stack, terms, salary, process...), never one line of text; the Companies timeline shows their lines.
 - **`/digest-email`:** answers the rejections itself with the Application Rejected Message and logs them, leaving the thread in the inbox; `/reply-rejected` is gone.

@@ -1,0 +1,5 @@
+# What demo/build_static.py needs: the app's own packages, and httpx for the in-process client it reads the app with.
+-r ../requirements.txt
+httpx>=0.27
+# Starlette 1.x's TestClient prefers httpx2 and warns when it only finds httpx.
+httpx2

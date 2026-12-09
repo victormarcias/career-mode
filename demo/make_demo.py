@@ -273,15 +273,20 @@ def write(directory, companies, events):
             w.writerow([e['id'], e['date'], e['time'], e['type'], c['name'], e['apply_type'], '', c['id'], c['via'], e['jd_url'], e['notes']])
 
 
+def make(today):
+    """(seed, companies, events) for `today`: the first seed that puts every event type in its week, 30 minutes
+    apart. Early in the week (Monday, Tuesday) there may be none: then SystemExit."""
+    for seed in range(1, 500):
+        companies, events = build(today, seed)
+        if this_week_types(today, events) >= set(EVENT_TYPES) and well_spaced(events):
+            return seed, companies, events
+    sys.exit('No seed put every event type in this week, 30 minutes apart.')
+
+
 def main():
     directory = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
     today = dt.date.today()
-    for seed in range(1, 500):  # the first seed that puts every event type in this week
-        companies, events = build(today, seed)
-        if this_week_types(today, events) >= set(EVENT_TYPES) and well_spaced(events):
-            break
-    else:
-        sys.exit('No seed put every event type in this week, 30 minutes apart.')
+    seed, companies, events = make(today)
     write(directory, companies, events)
     print('Demo data for %s (seed %d): %d companies, %d events, in %s' % (today, seed, len(companies), len(events), directory))
 

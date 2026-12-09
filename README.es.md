@@ -6,7 +6,7 @@ Un seguidor de búsqueda laboral privado y para una sola persona, que corre en t
 
 ## Demo en vivo
 
-Probala con datos inventados, sin instalar nada: **[victormarcias.online/demo/career-mode](https://victormarcias.online/demo/career-mode)**.
+Probala con datos inventados, sin instalar nada: **[victormarcias.github.io/career-mode](https://victormarcias.github.io/career-mode/)**.
 
 ## Stack
 
