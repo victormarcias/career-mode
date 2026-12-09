@@ -38,26 +38,26 @@ Registra cada aplicación en una vista semanal, desde el primer mensaje hasta la
 
 Revisa tu Reporte Semanal 📊
 <p align="center">
-  <img src="docs/screenshots/es/weekly-report.png" alt="Weekly Report" width="400">
+  <img src="docs/screenshots/es/weekly-report.png" alt="Weekly Report">
 </p>
 
 Sincroniza tu Google Calendar 📅
 <p align="center">
-  <img src="docs/screenshots/es/google-calendar-sync.png" alt="Sync Google Calendar" width="640">
+  <img src="docs/screenshots/es/google-calendar-sync.png" alt="Sync Google Calendar">
 </p>
 
 ### Empresas
 Todas las agencias y clientes con los que trataste, en un solo lugar: sitio web, LinkedIn, los recruiters con los que hablaste y cada aplicación con su link y sus notas. Una empresa se archiva sola cuando un proceso se cierra (rechazo, oferta, en pausa) y se reactiva cuando pasa algo nuevo.
 
 <p align="center">
-  <img src="docs/screenshots/es/companies.png" alt="Companies" width="640">
+  <img src="docs/screenshots/es/companies.png" alt="Companies">
 </p>
 
 ### Seguimiento
 Muestra cuántos días lleva abierta cada aplicación, contados desde tu última aplicación, para ver cuáles necesitan un empujón. Ordena por más antiguas, más nuevas o por nombre.
 
 <p align="center">
-  <img src="docs/screenshots/es/follow-up.png" alt="Follow Up" width="560">
+  <img src="docs/screenshots/es/follow-up.png" alt="Follow Up">
 </p>
 
 ### Pendientes
@@ -67,14 +67,14 @@ Pega los links de los trabajos a los que quieres aplicar y déjalos en cola. Des
 Los mensajes que más envías (aplicación, cover letter, respuesta de rechazo y otros), en los idiomas en que escribes. Copia uno con un clic; los skills usan los mismos textos cuando aplican por ti.
 
 <p align="center">
-  <img src="docs/screenshots/es/outreach.png" alt="Outreach" width="560">
+  <img src="docs/screenshots/es/outreach.png" alt="Outreach">
 </p>
 
 ### Ajustes
 Todo lo que necesitan la app y los skills, en una sola lista: idioma (English o español), cuenta de correo, CV, Google Calendar y foto. Las claves y contraseñas quedan ocultas hasta que haces clic en el ojo.
 
 <p align="center">
-  <img src="docs/screenshots/es/settings.png" alt="Settings" width="560">
+  <img src="docs/screenshots/es/settings.png" alt="Settings">
 </p>
 
 ## Mi perfil

@@ -38,26 +38,26 @@ Log every job application in a week-view calendar, from the first message to the
 
 Check your Weekly Report 📊
 <p align="center">
-  <img src="docs/screenshots/en/weekly-report.png" alt="Weekly Report" width="400">
+  <img src="docs/screenshots/en/weekly-report.png" alt="Weekly Report">
 </p>
 
 Sync your Google Calendar 📅
 <p align="center">
-  <img src="docs/screenshots/en/google-calendar-sync.png" alt="Sync Google Calendar" width="640">
+  <img src="docs/screenshots/en/google-calendar-sync.png" alt="Sync Google Calendar">
 </p>
 
 ### Companies
 Every agency and client you have dealt with, in one place: website, LinkedIn, the recruiters you talked to, and each application with its link and notes. A company is archived by itself when a process closes (rejection, offer, on hold) and wakes up when something new happens.
 
 <p align="center">
-  <img src="docs/screenshots/en/companies.png" alt="Companies" width="640">
+  <img src="docs/screenshots/en/companies.png" alt="Companies">
 </p>
 
 ### Follow Up
 Shows how many days each application has been open, counted from your latest application, so you can see which ones need a nudge. Sort by oldest, newest or name.
 
 <p align="center">
-  <img src="docs/screenshots/en/follow-up.png" alt="Follow Up" width="560">
+  <img src="docs/screenshots/en/follow-up.png" alt="Follow Up">
 </p>
 
 ### Pending
@@ -67,14 +67,14 @@ Paste the links of the jobs you want to apply to and leave them queued. Then run
 The messages you send most (application, cover letter, rejection reply, and so on), in the languages you write in. Copy one with a click; the skills use the same texts when they apply for you.
 
 <p align="center">
-  <img src="docs/screenshots/en/outreach.png" alt="Outreach" width="560">
+  <img src="docs/screenshots/en/outreach.png" alt="Outreach">
 </p>
 
 ### Settings
 Everything the app and the skills need, in one list: language (English or Spanish), email account, CV, Google Calendar and picture. Keys and passwords are hidden until you click the eye.
 
 <p align="center">
-  <img src="docs/screenshots/en/settings.png" alt="Settings" width="560">
+  <img src="docs/screenshots/en/settings.png" alt="Settings">
 </p>
 
 ## Your profile
