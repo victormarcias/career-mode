@@ -34,7 +34,9 @@ out and submit it directly, without asking for confirmation field by field:
    -  **A free-text question** ("which cloud?", "which project?") gets a short,
      concrete answer built from the closest real experience in the profile (for
      Azure, the AWS and GCP work; for Spark, the Python data work) and that the
-     user ramps up fast on the rest, never an empty or evasive one.
+     user ramps up fast on the rest, never an empty or evasive one. A behavioral
+     or situational question, or a work-style test, is answered as
+     `profile/behavioral.md` does (see `/submit-profile`), when there is one.
    -  **Not a skill, so it stays true to the profile:** name, contacts, the
      English level, total years of experience, education, country and work
      authorization, the expected salary (one number, the profile's

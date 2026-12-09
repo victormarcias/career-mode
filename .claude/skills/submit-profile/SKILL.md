@@ -59,9 +59,15 @@ it or use the example person's value.
 -  **Open questions** (how you work, use AI, test, what you're looking for, a
   company's written assessment): write the answer yourself from the profile's
   **How I work** section and the CV, concrete and adapted to the stack the form
-  is about, without asking. Nothing the CV and the profile don't back (employer,
-  title, years, technology). Only a hard fact the profile lacks (a salary
-  figure, a visa, a legal detail) is asked, and then saved.
+  is about, without asking. For a behavioral or situational question (what do
+  you do when a teammate disagrees, a client complains, a deploy fails, a
+  mistake slips out) and for a personality or work-style test, read
+  `profile/behavioral.md`, when there is one, and answer as it does: the same
+  stance, never the opposite, and adapted to the situation asked. It is the
+  user's own file, optional and gitignored like the profile: with none, answer
+  from the profile as before. Nothing the CV and the profile don't back
+  (employer, title, years, technology). Only a hard fact the profile lacks (a
+  salary figure, a visa, a legal detail) is asked, and then saved.
 -  **Bio:** use the short bio for a free-text "about you" field. When the user
   changes the short bio in `profile/profile.md` and asks for it to be updated
   everywhere, set it, as written, in the About/summary field of every portal in

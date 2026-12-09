@@ -8,7 +8,7 @@
 #
 # The backup folder is backup/. DIR has
 # calendar.csv and companies.csv and, from the newer
-# backups, a profile/ folder (profile.md, outreach.md, cv.pdf, photo.*, daily-posts/). Without --replace
+# backups, a profile/ folder (profile.md, outreach.md, behavioral.md, cv.pdf, photo.*, daily-posts/). Without --replace
 # nothing is overwritten: what is already in the database or in profile/ is skipped and
 # reported. With --replace the current data and profile files are first copied to
 # <backup folder>/history/<date>_before-restore/, so they can be loaded back.
@@ -28,7 +28,7 @@ if [ -t 2 ] && [ -z "${NO_COLOR:-}" ]; then RED=$'\033[31m'; else RED=''; fi
 [ -x .venv/bin/python ] || { echo "${RED}❌ No .venv yet: run ./start.sh once first.${RESET}" >&2; exit 1; }
 BACKUP="$(.venv/bin/python server/cli.py backup-dir)"
 DIR="$BACKUP"
-PROFILE_FILES="profile.md outreach.md cv.pdf photo.png photo.jpg"
+PROFILE_FILES="profile.md outreach.md behavioral.md cv.pdf photo.png photo.jpg"
 REPLACE=0
 YES=0
 for arg in "$@"; do

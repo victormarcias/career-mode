@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Backs up what is yours, to the backup/ folder:
 #   calendar.csv, companies.csv   the database: the events, the agencies and the clients
-#   profile/                      profile.md, outreach.md (your messages), cv.pdf, photo.* and daily-posts/
+#   profile/                      profile.md, outreach.md (your messages), behavioral.md, cv.pdf, photo.* and daily-posts/
 #   profile/profile.pdf           the profile laid out as a document (Drive: upload it, then Open
 #                                 with Google Docs)
 #   profile/outreach.pdf          your messages as a document, ending with their exact text for /setup
@@ -27,7 +27,7 @@ fi
 if [ -t 2 ] && [ -z "${NO_COLOR:-}" ]; then RED=$'\033[31m'; else RED=''; fi
 
 # the files of profile/ that are yours (its README and the examples ship with the repo)
-PROFILE_FILES="profile.md outreach.md cv.pdf photo.png photo.jpg"
+PROFILE_FILES="profile.md outreach.md behavioral.md cv.pdf photo.png photo.jpg"
 
 OPEN_FOLDER=false
 for arg in "$@"; do
