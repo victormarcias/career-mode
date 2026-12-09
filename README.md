@@ -36,11 +36,6 @@ Log every job application in a week-view calendar, from the first message to the
   <img src="docs/screenshots/en/calendar.png" alt="Calendar">
 </p>
 
-Check your Weekly Report 📊
-<p align="center">
-  <img src="docs/screenshots/en/weekly-report.png" alt="Weekly Report">
-</p>
-
 Sync your Google Calendar 📅
 <p align="center">
   <img src="docs/screenshots/en/google-calendar-sync.png" alt="Sync Google Calendar">
@@ -73,9 +68,6 @@ The messages you send most (application, cover letter, rejection reply, and so o
 ### Settings
 Everything the app and the skills need, in one list: language (English or Spanish), email account, CV, Google Calendar and picture. Keys and passwords are hidden until you click the eye.
 
-<p align="center">
-  <img src="docs/screenshots/en/settings.png" alt="Settings">
-</p>
 
 ## Your profile
 

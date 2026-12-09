@@ -36,11 +36,6 @@ Registra cada aplicación en una vista semanal, desde el primer mensaje hasta la
   <img src="docs/screenshots/es/calendar.png" alt="Calendar">
 </p>
 
-Revisa tu Reporte Semanal 📊
-<p align="center">
-  <img src="docs/screenshots/es/weekly-report.png" alt="Weekly Report">
-</p>
-
 Sincroniza tu Google Calendar 📅
 <p align="center">
   <img src="docs/screenshots/es/google-calendar-sync.png" alt="Sync Google Calendar">
@@ -73,9 +68,6 @@ Los mensajes que más envías (aplicación, cover letter, respuesta de rechazo y
 ### Ajustes
 Todo lo que necesitan la app y los skills, en una sola lista: idioma (English o español), cuenta de correo, CV, Google Calendar y foto. Las claves y contraseñas quedan ocultas hasta que haces clic en el ojo.
 
-<p align="center">
-  <img src="docs/screenshots/es/settings.png" alt="Settings">
-</p>
 
 ## Mi perfil
 
