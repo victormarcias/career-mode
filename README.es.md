@@ -63,10 +63,6 @@ Muestra cuántos días lleva abierta cada aplicación, contados desde tu última
 ### Pendientes
 Pega los links de los trabajos a los que quieres aplicar y déjalos en cola. Después ejecuta `/apply-pending`: lee cada JD Post, verifica que sea reciente y que encaje con tu perfil, aplica por email o por formulario y registra la aplicación por ti.
 
-<p align="center">
-  <img src="docs/screenshots/es/pending.png" alt="Pending" width="560">
-</p>
-
 ### Contacto
 Los mensajes que más envías (aplicación, cover letter, respuesta de rechazo y otros), en los idiomas en que escribes. Copia uno con un clic; los skills usan los mismos textos cuando aplican por ti.
 

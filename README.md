@@ -63,10 +63,6 @@ Shows how many days each application has been open, counted from your latest app
 ### Pending
 Paste the links of the jobs you want to apply to and leave them queued. Then run `/apply-pending`: it reads each JD Post, checks that it is recent and that it fits your profile, applies by email or form, and logs the application for you.
 
-<p align="center">
-  <img src="docs/screenshots/en/pending.png" alt="Pending" width="560">
-</p>
-
 ### Outreach
 The messages you send most (application, cover letter, rejection reply, and so on), in the languages you write in. Copy one with a click; the skills use the same texts when they apply for you.
 
