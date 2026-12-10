@@ -2,6 +2,8 @@
 name: ui
 description: Make a small change to the look of the career-mode app — a color, an emoji, a label, spacing, an icon, a text — in `public/` (HTML, Tailwind classes, CSS, the locales). Use whenever the user invokes /ui with the change they want, often with a screenshot of the part to change. Not for new features, the server or the data.
 model: haiku
+metadata:
+  author: Victor Marcias
 ---
 
 # Small UI change

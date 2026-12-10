@@ -2,6 +2,8 @@
 name: go-hunting
 description: Go through the job boards of the platforms where the user has a profile (Revelo, Flexhire, Wellfound, BairesDev...), check each platform allows applying with AI, read the open jobs and their details, and apply to the ones that fit the profile with flexible criteria, answering the application questions. Use whenever the user invokes /go-hunting (optionally with one or more platform names) or asks to hunt for jobs or apply on their job platforms.
 model: sonnet
+metadata:
+  author: Victor Marcias
 ---
 
 # Go hunting

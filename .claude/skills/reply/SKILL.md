@@ -2,6 +2,8 @@
 name: reply
 description: Draft the user's reply to a recruiter who wrote first (a "passive contact", on a platform or by email) from the Proposal Reply Message, and log the contact in the Calendar. With --short, the message as it is; otherwise the same message adapted to answer what the recruiter asked. Use whenever the user pastes a recruiter's message, says "a recruiter wrote to me" or "reply that I'm interested", or invokes /reply.
 model: sonnet
+metadata:
+  author: Victor Marcias
 ---
 
 # Reply to a recruiter
