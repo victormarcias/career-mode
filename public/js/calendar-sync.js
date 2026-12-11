@@ -1,7 +1,16 @@
 import { calendar, settings } from './api.js'
 import { addDays, toISODate } from './dates.js'
 import { EVENT_LABELS } from './events.js'
-import { companyHint, escapeHtml, findCompany, setNotice, statusLine, typeConflict, typeConflictText, typeFor } from './dom-utils.js'
+import {
+  companyHint,
+  escapeHtml,
+  findCompany,
+  setNotice,
+  statusLine,
+  typeConflict,
+  typeConflictText,
+  typeFor,
+} from './dom-utils.js'
 import { t } from './i18n.js'
 
 // What an event of the calendar can be logged as (the server accepts only these two).
@@ -16,7 +25,9 @@ export function weekDates(weekStart) {
 
 // What to say when there is nothing to confirm, or after a sync.
 export function repeatingNote(recurringSkipped) {
-  return recurringSkipped ? ` ${t(recurringSkipped === 1 ? 'sync.repeatingOne' : 'sync.repeatingMany', { count: recurringSkipped })}` : ''
+  return recurringSkipped
+    ? ` ${t(recurringSkipped === 1 ? 'sync.repeatingOne' : 'sync.repeatingMany', { count: recurringSkipped })}`
+    : ''
 }
 
 export function syncSummary({ created, updated }) {
@@ -35,12 +46,16 @@ const TYPE_CLASS =
 const INPUT_CLASS = 'min-w-0 flex-1 rounded-lg border border-gray-700 bg-gray-800 px-3 py-1.5 text-sm text-gray-100'
 
 const typeOptions = (selected) =>
-  SYNC_TYPES.map((type) => `<option value="${type}"${type === selected ? ' selected' : ''}>${EVENT_LABELS[type].emoji} ${EVENT_LABELS[type].label}</option>`).join('')
+  SYNC_TYPES.map(
+    (type) =>
+      `<option value="${type}"${type === selected ? ' selected' : ''}>${EVENT_LABELS[type].emoji} ${EVENT_LABELS[type].label}</option>`,
+  ).join('')
 
 // The fields of the company of a new event: its name, its tag and, for a client, the agency it comes via.
 function companyFieldsHtml(i, item) {
   const company = { name: item.company ?? '', companyType: item.companyType ?? 'agency', via: item.via ?? '' }
-  const option = (value, label) => `<option value="${value}"${company.companyType === value ? ' selected' : ''}>${t(label)}</option>`
+  const option = (value, label) =>
+    `<option value="${value}"${company.companyType === value ? ' selected' : ''}>${t(label)}</option>`
   return `<div class="flex gap-2 pl-7">
             <input type="text" data-company="${i}" data-suggest="company" autocomplete="off" placeholder="${t('form.company')}" aria-label="${escapeHtml(t('sync.companyOf', { summary: item.summary }))}"
               value="${escapeHtml(company.name)}" class="${INPUT_CLASS}" />
@@ -96,7 +111,15 @@ export function syncPayload(items, state) {
     if (!s?.checked) return []
     if (item.action === 'moved') return [{ key: item.key, type: s.type }]
     const company = s.company?.trim() || null
-    return [{ key: item.key, type: s.type, company, companyType: company ? s.companyType : null, via: s.companyType === 'client' ? s.via?.trim() || null : null }]
+    return [
+      {
+        key: item.key,
+        type: s.type,
+        company,
+        companyType: company ? s.companyType : null,
+        via: s.companyType === 'client' ? s.via?.trim() || null : null,
+      },
+    ]
   })
 }
 
@@ -235,7 +258,10 @@ export function initCalendarSync({ getWeekStart, getCompanies }) {
     const missing = firstWithoutCompany(items, state)
     if (missing) return showError(t('sync.errPickCompany', { summary: missing.summary }))
     for (const [i, item] of items.entries()) {
-      const conflict = state[i].checked && item.action === 'new' && typeConflict(getCompanies(), state[i].company, state[i].companyType)
+      const conflict =
+        state[i].checked &&
+        item.action === 'new' &&
+        typeConflict(getCompanies(), state[i].company, state[i].companyType)
       if (conflict) return showError(typeConflictText(state[i].company, conflict))
     }
     showError('')

@@ -64,7 +64,9 @@ export function groupsHtml(vars) {
     if (last?.key === key) last.vars.push(v)
     else groups.push({ key, vars: [v] })
   }
-  return groups.map((g) => `<div class="space-y-3 py-4 first:pt-0 [&>.field]:p-0">${g.vars.map(fieldHtml).join('')}</div>`).join('')
+  return groups
+    .map((g) => `<div class="space-y-3 py-4 first:pt-0 [&>.field]:p-0">${g.vars.map(fieldHtml).join('')}</div>`)
+    .join('')
 }
 
 // The name of a setting, in white as code: the only title a field has.
@@ -82,7 +84,7 @@ export function fieldHtml(v) {
         ${v.choices.map((c) => `<option value="${c}"${c === (v.value ?? v.default) ? ' selected' : ''}>${escapeHtml(t(`settings.choice.${v.name}.${c}`, {}, c))}</option>`).join('')}
       </select>`
     : v.secret
-    ? `<div class="relative">
+      ? `<div class="relative">
         <input id="env-${v.name}" name="${v.name}" type="password" autocomplete="off" spellcheck="false" data-is-set="${v.isSet}" aria-label="${escapeHtml(label)}" aria-describedby="env-${v.name}-hint"
           placeholder="${v.isSet ? '•'.repeat(v.length || 8) : t('settings.notSet')}"
           class="w-full rounded-lg border border-gray-700 bg-gray-800 py-2 pl-3 pr-11 text-sm text-gray-100" />
@@ -91,7 +93,7 @@ export function fieldHtml(v) {
           <svg data-icon="show" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-5 w-5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.04 12.32a1 1 0 0 1 0-.64C3.42 8.2 7.36 5 12 5s8.58 3.2 9.96 6.68a1 1 0 0 1 0 .64C20.58 15.8 16.64 19 12 19s-8.58-3.2-9.96-6.68Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg><svg data-icon="hide" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="hidden h-5 w-5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.22A10.48 10.48 0 0 0 2.04 11.68a1 1 0 0 0 0 .64C3.42 15.8 7.36 19 12 19c1.99 0 3.84-.58 5.4-1.58M6.23 6.23A10.45 10.45 0 0 1 12 5c4.64 0 8.58 3.2 9.96 6.68a1 1 0 0 1 0 .64 10.5 10.5 0 0 1-4.07 4.97M6.23 6.23 3 3m3.23 3.23 3.65 3.65m7.89 7.89L21 21m-3.23-3.23-3.65-3.65m0 0a3 3 0 1 0-4.24-4.24m4.24 4.24L9.88 9.88"/></svg>
         </button>
       </div>`
-    : `<input id="${id}" name="${v.name}" type="text" autocomplete="off" spellcheck="false"
+      : `<input id="${id}" name="${v.name}" type="text" autocomplete="off" spellcheck="false"
         value="${escapeHtml(v.value ?? '')}" placeholder="${escapeHtml(v.default ?? '')}" aria-label="${escapeHtml(label)}" aria-describedby="${id}-hint"
         class="w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-gray-100" />`
   return `
@@ -217,9 +219,13 @@ async function renderEnvSection(container, notice = null) {
   `
   const form = container.querySelector('form')
   const status = container.querySelector('.settings-status')
-  settings.photo().then((photo) => renderPhotoBlock(container.querySelector('[data-picture]'), photo)).catch((err) => {
-    container.querySelector('[data-picture]').innerHTML = `<p class="text-sm text-red-400">${escapeHtml(err.message)}</p>`
-  })
+  settings
+    .photo()
+    .then((photo) => renderPhotoBlock(container.querySelector('[data-picture]'), photo))
+    .catch((err) => {
+      container.querySelector('[data-picture]').innerHTML =
+        `<p class="text-sm text-red-400">${escapeHtml(err.message)}</p>`
+    })
   const say = (kind, text) => {
     status.className = `settings-status min-w-0 text-xs ${kind === 'error' ? 'text-red-400' : kind === 'success' ? 'text-green-400' : 'text-gray-500'}`
     status.innerHTML = codeHtml(text)

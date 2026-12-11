@@ -20,8 +20,11 @@ function slugify(text) {
 export function resolveCompany(items, name) {
   const wanted = name.trim()
   const found =
-    items.find((i) => (i.name ?? '').trim().toLowerCase() === wanted.toLowerCase()) ?? items.find((i) => i.id === slugify(wanted))
-  return found ? { id: found.id, name: found.name ?? wanted, isNew: false } : { id: slugify(wanted), name: wanted, isNew: true }
+    items.find((i) => (i.name ?? '').trim().toLowerCase() === wanted.toLowerCase()) ??
+    items.find((i) => i.id === slugify(wanted))
+  return found
+    ? { id: found.id, name: found.name ?? wanted, isNew: false }
+    : { id: slugify(wanted), name: wanted, isNew: true }
 }
 
 // A form takes one company: a name and its type, Agency or Client. `companies` is the list of {id, name, companyType}.
@@ -85,10 +88,13 @@ export function linkHref(value) {
 export function linkHtml(value, { label = value, className = LINK_CLASS } = {}) {
   const href = linkHref(value)
   const text = escapeHtml(String(label ?? ''))
-  return href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="${className}">${text}</a>` : text
+  return href
+    ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="${className}">${text}</a>`
+    : text
 }
 
-const OPEN_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-5 w-5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" /></svg>'
+const OPEN_ICON =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-5 w-5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" /></svg>'
 
 // Every form field marked `data-link` gets an open button beside it, shown while the field holds exactly one
 // line and that line is a link (a recruiters field with a name, or two recruiters, has nothing to open).
@@ -107,7 +113,8 @@ export function wireLinkOpeners(root = document) {
     opener.rel = 'noopener noreferrer'
     opener.title = t('form.openLink')
     opener.setAttribute('aria-label', t('form.openLink'))
-    opener.className = 'hidden h-[38px] w-[38px] shrink-0 items-center justify-center rounded-lg border border-gray-700 bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-100'
+    opener.className =
+      'hidden h-[38px] w-[38px] shrink-0 items-center justify-center rounded-lg border border-gray-700 bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-100'
     opener.innerHTML = OPEN_ICON
     row.append(field, opener)
     field.addEventListener('input', () => updateLinkOpener(field))
@@ -123,7 +130,10 @@ export function refreshLinkOpeners(root = document) {
 function updateLinkOpener(field) {
   const opener = field.nextElementSibling
   if (!opener) return
-  const lines = field.value.split('\n').map((line) => line.trim()).filter(Boolean)
+  const lines = field.value
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
   const href = lines.length === 1 ? linkHref(lines[0]) : null
   if (href) opener.setAttribute('href', href)
   else opener.removeAttribute('href')
@@ -214,8 +224,12 @@ export function cardHtml({ title, open = false, body }) {
   return `
   <div class="capsule" data-open="${open}">
     <button type="button" class="capsule-summary" aria-expanded="${open}">
-      <div class="flex w-full items-center gap-2">${emoji ? `
-        <span>${escapeHtml(emoji)}</span>` : ''}
+      <div class="flex w-full items-center gap-2">${
+        emoji
+          ? `
+        <span>${escapeHtml(emoji)}</span>`
+          : ''
+      }
         <span class="font-medium text-gray-100">${escapeHtml(name)}</span>
       </div>
     </button>

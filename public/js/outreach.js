@@ -66,7 +66,8 @@ function wireInteractivity(content) {
 function renderTabBar(activeTab) {
   const el = document.getElementById('outreach-tabs')
   el.innerHTML = TABS.map(
-    (tab) => `<button type="button" class="tab-pill${tab.id === activeTab ? ' active' : ''}" data-tab="${tab.id}">${t(tab.label)}</button>`,
+    (tab) =>
+      `<button type="button" class="tab-pill${tab.id === activeTab ? ' active' : ''}" data-tab="${tab.id}">${t(tab.label)}</button>`,
   ).join('')
   el.querySelectorAll('.tab-pill').forEach((btn) => {
     btn.addEventListener('click', () => {

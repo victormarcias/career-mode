@@ -45,10 +45,16 @@
     const d = await load()
     const notFound = json({ detail: 'Not found' }, 404)
     if (path === 'api/events') {
-      return json(d.events.filter((e) =>
-        (!params.has('jdUrl') || e.jdUrl === params.get('jdUrl')) &&
-        (!params.has('event') || e.event === params.get('event')) &&
-        (!params.has('companyId') || e.companyId === params.get('companyId') || e.viaCompanyId === params.get('companyId'))))
+      return json(
+        d.events.filter(
+          (e) =>
+            (!params.has('jdUrl') || e.jdUrl === params.get('jdUrl')) &&
+            (!params.has('event') || e.event === params.get('event')) &&
+            (!params.has('companyId') ||
+              e.companyId === params.get('companyId') ||
+              e.viaCompanyId === params.get('companyId')),
+        ),
+      )
     }
     if (path === 'api/companies') {
       return json(d.companies.filter((c) => !params.has('companyType') || c.companyType === params.get('companyType')))

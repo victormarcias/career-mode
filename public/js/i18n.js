@@ -44,7 +44,11 @@ export function t(key, vars = {}, fallbackText = key) {
 export function translatePage(root = document) {
   root.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)))
   root.querySelectorAll('[data-i18n-html]').forEach((el) => (el.innerHTML = t(el.dataset.i18nHtml)))
-  root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder)))
+  root
+    .querySelectorAll('[data-i18n-placeholder]')
+    .forEach((el) => el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder)))
   root.querySelectorAll('[data-i18n-title]').forEach((el) => el.setAttribute('title', t(el.dataset.i18nTitle)))
-  root.querySelectorAll('[data-i18n-aria-label]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel)))
+  root
+    .querySelectorAll('[data-i18n-aria-label]')
+    .forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel)))
 }

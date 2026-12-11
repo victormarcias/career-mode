@@ -5,7 +5,8 @@ import { escapeHtml } from './dom-utils.js'
 // field holds. Pick one with a click, or with the arrows and Enter; Escape closes it. The browser's own <datalist>
 // was dropped: Chrome closes it whenever its options change while typing.
 const box = document.createElement('ul')
-box.className = 'fixed z-[60] hidden max-h-64 overflow-y-auto rounded-lg border border-gray-700 bg-gray-900 py-1 text-sm shadow-xl'
+box.className =
+  'fixed z-[60] hidden max-h-64 overflow-y-auto rounded-lg border border-gray-700 bg-gray-900 py-1 text-sm shadow-xl'
 let field = null
 let active = -1
 
@@ -40,7 +41,10 @@ export function initSuggest(suggestions) {
     // Nothing to offer, or only the name already there: no list.
     if (!items.length || (items.length === 1 && items[0].name === field.value.trim())) return close()
     box.innerHTML = items
-      .map((s) => `<li data-value="${escapeHtml(s.name)}" class="flex cursor-pointer justify-between gap-3 px-3 py-1.5 text-gray-100 hover:bg-gray-800"><span class="min-w-0">${escapeHtml(s.name)}</span>${s.tag ? `<span class="shrink-0 text-gray-500">${escapeHtml(s.tag)}</span>` : ''}</li>`)
+      .map(
+        (s) =>
+          `<li data-value="${escapeHtml(s.name)}" class="flex cursor-pointer justify-between gap-3 px-3 py-1.5 text-gray-100 hover:bg-gray-800"><span class="min-w-0">${escapeHtml(s.name)}</span>${s.tag ? `<span class="shrink-0 text-gray-500">${escapeHtml(s.tag)}</span>` : ''}</li>`,
+      )
       .join('')
     const rect = field.getBoundingClientRect()
     Object.assign(box.style, { left: `${rect.left}px`, top: `${rect.bottom + 4}px`, width: `${rect.width}px` })
@@ -49,7 +53,9 @@ export function initSuggest(suggestions) {
   }
   document.addEventListener('input', open)
   document.addEventListener('focusin', open)
-  document.addEventListener('focusout', (e) => { if (e.target === field) close() })
+  document.addEventListener('focusout', (e) => {
+    if (e.target === field) close()
+  })
   // A click on a name picks it before the field loses the focus.
   box.addEventListener('mousedown', (e) => {
     const li = e.target.closest('li')
@@ -57,19 +63,29 @@ export function initSuggest(suggestions) {
     e.preventDefault()
     pick(li)
   })
-  document.addEventListener('keydown', (e) => {
-    if (!field || e.target !== field || box.classList.contains('hidden')) return
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault()
-      highlight(active + (e.key === 'ArrowDown' ? 1 : -1))
-    } else if (e.key === 'Enter' && active >= 0) {
-      e.preventDefault()
-      pick(box.children[active])
-    } else if (e.key === 'Escape') {
-      e.stopPropagation() // closes the list, not the form
-      close()
-    }
-  }, true)
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (!field || e.target !== field || box.classList.contains('hidden')) return
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        highlight(active + (e.key === 'ArrowDown' ? 1 : -1))
+      } else if (e.key === 'Enter' && active >= 0) {
+        e.preventDefault()
+        pick(box.children[active])
+      } else if (e.key === 'Escape') {
+        e.stopPropagation() // closes the list, not the form
+        close()
+      }
+    },
+    true,
+  )
   // The list is placed under the field once: a scroll would leave it behind, so it closes.
-  window.addEventListener('scroll', (e) => { if (e.target !== box) close() }, true)
+  window.addEventListener(
+    'scroll',
+    (e) => {
+      if (e.target !== box) close()
+    },
+    true,
+  )
 }

@@ -17,7 +17,9 @@ function profileBannerHtml() {
 // The profile as cards, one per section, in the same style as Companies and the Messages tab. The first is open.
 function profileHtml(markdown, isExample = false) {
   const sections = markdownSections(markdown)
-  const cards = sections.map((s, i) => cardHtml({ title: s.title, open: i === 0, body: markdownHtml(s.body) })).join('\n')
+  const cards = sections
+    .map((s, i) => cardHtml({ title: s.title, open: i === 0, body: markdownHtml(s.body) }))
+    .join('\n')
   return `${isExample ? profileBannerHtml() : ''}<div class="space-y-3">${cards || `<p class="text-sm text-gray-500">${t('profile.noSections')}</p>`}
 </div>`
 }

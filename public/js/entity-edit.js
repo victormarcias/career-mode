@@ -72,7 +72,8 @@ export function fieldHtml(spec, value) {
 
 // The type of the company, an Agency or a Client: it can change (an agency that is really an employer becomes a client).
 function typeFieldHtml(companyType) {
-  const option = (value, label) => `<option value="${value}"${companyType === value ? ' selected' : ''}>${t(label)}</option>`
+  const option = (value, label) =>
+    `<option value="${value}"${companyType === value ? ' selected' : ''}>${t(label)}</option>`
   return `
     <div>
       <label for="edit-f-companyType" class="mb-1 block text-xs text-gray-500">${t('edit.companyType')}</label>
@@ -212,7 +213,9 @@ export function initEntityEditForm() {
         const companies = await api.list('companies')
         const found = findCompany(companies, viaName)
         if (found && found.companyType !== 'agency') throw new Error(typeConflictText(viaName, found.companyType))
-        data.viaCompanyId = found ? found.id : (await api.create('companies', { name: viaName, companyType: 'agency' })).id
+        data.viaCompanyId = found
+          ? found.id
+          : (await api.create('companies', { name: viaName, companyType: 'agency' })).id
       }
 
       // The server refuses a name that's already taken (ignoring case, agency or client) with a message to show.

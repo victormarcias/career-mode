@@ -18,7 +18,7 @@ const QUESTIONS = [
   'techInterviews',
   'cultureInterviews',
   'offers',
-]  // the texts are in the locale files (report.q.<key>): in Spanish they are the form's own questions
+] // the texts are in the locale files (report.q.<key>): in Spanish they are the form's own questions
 
 function computeAnswers(applications, start, end) {
   const inWeek = applications.filter((a) => a.date >= start && a.date <= end)
@@ -26,7 +26,8 @@ function computeAnswers(applications, start, end) {
   // An application with no detected channel (no link, or an old entry logged
   // before applyType existed) defaults to "by platform" — the common case
   // when nothing else was specified.
-  const countApplyType = (type) => inWeek.filter((a) => a.event === 'application' && (a.applyType || 'web_form') === type).length
+  const countApplyType = (type) =>
+    inWeek.filter((a) => a.event === 'application' && (a.applyType || 'web_form') === type).length
 
   return {
     hrTalked: 0,

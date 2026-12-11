@@ -12,7 +12,10 @@ function inlineHtml(text) {
     return `\u0000${spans.length - 1}\u0000`
   })
   return held
-    .replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^)\s"]+)\)/g, `<a href="$2" target="_blank" rel="noreferrer" class="${LINK_CLASS}">$1</a>`)
+    .replace(
+      /\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^)\s"]+)\)/g,
+      `<a href="$2" target="_blank" rel="noreferrer" class="${LINK_CLASS}">$1</a>`,
+    )
     .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-gray-100">$1</strong>')
     .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=$|[\s).,;:!?])/g, '$1<em>$2</em>')
     .replace(/\u0000(\d+)\u0000/g, (_, i) => spans[Number(i)])
@@ -44,7 +47,8 @@ function listHtml(lines, start) {
         i = next
       } else {
         const text = []
-        while (j < lines.length && lines[j].trim() && !MARKER.test(lines[j]) && indentOf(lines[j]) >= base + 2) text.push(lines[j++].trim())
+        while (j < lines.length && lines[j].trim() && !MARKER.test(lines[j]) && indentOf(lines[j]) >= base + 2)
+          text.push(lines[j++].trim())
         item.children.push(`<p class="mt-2">${inlineHtml(text.join(' '))}</p>`)
         i = j
       }
@@ -74,7 +78,9 @@ export function markdownHtml(markdown) {
       i += 1
       out.push(`<pre class="outreach-box mb-3"><code>${escapeHtml(code.join('\n'))}</code></pre>`)
     } else if (/^#{1,6}\s/.test(line)) {
-      out.push(`<h3 class="mb-2 mt-4 text-sm font-medium text-gray-400">${inlineHtml(line.replace(/^#{1,6}\s+/, ''))}</h3>`)
+      out.push(
+        `<h3 class="mb-2 mt-4 text-sm font-medium text-gray-400">${inlineHtml(line.replace(/^#{1,6}\s+/, ''))}</h3>`,
+      )
       i += 1
     } else if (MARKER.test(line)) {
       const [html, next] = listHtml(lines, i)
@@ -82,7 +88,14 @@ export function markdownHtml(markdown) {
       i = next
     } else {
       const text = []
-      while (i < lines.length && lines[i].trim() && !lines[i].trim().startsWith('```') && !/^#{1,6}\s/.test(lines[i]) && !MARKER.test(lines[i])) text.push(lines[i++].trim())
+      while (
+        i < lines.length &&
+        lines[i].trim() &&
+        !lines[i].trim().startsWith('```') &&
+        !/^#{1,6}\s/.test(lines[i]) &&
+        !MARKER.test(lines[i])
+      )
+        text.push(lines[i++].trim())
       out.push(`<p class="mb-3 text-sm text-gray-300">${inlineHtml(text.join(' '))}</p>`)
     }
   }

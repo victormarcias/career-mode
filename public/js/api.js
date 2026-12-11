@@ -87,7 +87,11 @@ async function write(method, path, body) {
 async function upload(path, file) {
   let response
   try {
-    response = await fetch(path, { method: 'PUT', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file })
+    response = await fetch(path, {
+      method: 'PUT',
+      headers: { 'Content-Type': file.type || 'application/octet-stream' },
+      body: file,
+    })
   } catch {
     throw new Error(t('api.unreachable'))
   }

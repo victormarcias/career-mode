@@ -1,7 +1,38 @@
 import { api, subscribe } from './api.js'
-import { EVENT_TYPES, EVENT_LABELS, EVENT_COLORS, eventTimeClass, EVENT_COLOR_HIGHLIGHT, INTERVIEW_ALERT_CLASS, INTERVIEW_EVENTS, interviewAlertOn } from './events.js'
-import { startOfWeek, addDays, formTime, toISODate, formatDayLabel, formatWeekNumber, formatWeekRange, currentOrNextBusinessWeekStart } from './dates.js'
-import { companyCardLink, companyHint, escapeHtml, findCompany, pendingLabel, refreshLinkOpeners, setNotice, slideTransition, typeConflict, typeConflictText, typeFor, wireLinkOpeners } from './dom-utils.js'
+import {
+  EVENT_TYPES,
+  EVENT_LABELS,
+  EVENT_COLORS,
+  eventTimeClass,
+  EVENT_COLOR_HIGHLIGHT,
+  INTERVIEW_ALERT_CLASS,
+  INTERVIEW_EVENTS,
+  interviewAlertOn,
+} from './events.js'
+import {
+  startOfWeek,
+  addDays,
+  formTime,
+  toISODate,
+  formatDayLabel,
+  formatWeekNumber,
+  formatWeekRange,
+  currentOrNextBusinessWeekStart,
+} from './dates.js'
+import {
+  companyCardLink,
+  companyHint,
+  escapeHtml,
+  findCompany,
+  pendingLabel,
+  refreshLinkOpeners,
+  setNotice,
+  slideTransition,
+  typeConflict,
+  typeConflictText,
+  typeFor,
+  wireLinkOpeners,
+} from './dom-utils.js'
 import { renderOutreach, detectApplyType } from './outreach.js'
 import { initPending, renderPending } from './pending.js'
 import { archivableCompany, archiveCompany, initEntityEditForm } from './entity-edit.js'
@@ -49,7 +80,7 @@ function initApp() {
   document.getElementById('f-company').addEventListener('input', updateCompanyOpener)
   document.getElementById('f-company').addEventListener('change', updateCompanyOpener)
   document.getElementById('f-company-type').addEventListener('change', updateCompanyType)
-  document.getElementById('f-company-open').addEventListener('click', closeForm)  // it leaves the Calendar for the company's card
+  document.getElementById('f-company-open').addEventListener('click', closeForm) // it leaves the Calendar for the company's card
   document.getElementById('f-via').addEventListener('input', updateCompanyHint)
   // Pressed once it opens the report, pressed again it folds it away.
   document.getElementById('weekly-report-btn').addEventListener('click', () => {
@@ -89,7 +120,7 @@ function initApp() {
     updateCompanyOpener()
     companiesLoaded = true
     if (currentSection() === 'companies') handleRoute()
-    if (currentSection() === 'calendar') renderWeek()  // a company's name or type can change what an event says
+    if (currentSection() === 'calendar') renderWeek() // a company's name or type can change what an event says
   })
   window.addEventListener('hashchange', handleRoute)
   handleRoute()
@@ -116,7 +147,10 @@ function fillEventSelect(lockedType) {
 function companySuggestions(kind) {
   return activeCompanies(Array.from(companiesMap.values()))
     .filter((c) => kind === 'company' || c.companyType === 'agency')
-    .map((c) => ({ name: c.name, tag: kind === 'company' ? t(c.companyType === 'agency' ? 'form.agency' : 'form.client') : '' }))
+    .map((c) => ({
+      name: c.name,
+      tag: kind === 'company' ? t(c.companyType === 'agency' ? 'form.agency' : 'form.client') : '',
+    }))
 }
 
 // ---------- Router ----------
@@ -274,7 +308,6 @@ function shownInCalendar(app) {
   return app.event !== 'archive' && app.event !== 'pending'
 }
 
-
 // Puts the red alert border on the interviews that start in 10 minutes or less, until 30 minutes after they
 // start, and takes it off the others. Run on every render and every 30 seconds while the page is open.
 function refreshInterviewAlerts() {
@@ -289,7 +322,9 @@ setInterval(refreshInterviewAlerts, 30000)
 
 function renderWeek() {
   // This Week is on while the week shown is the current one.
-  document.getElementById('today').classList.toggle('active', toISODate(weekStart) === toISODate(currentOrNextBusinessWeekStart(new Date())))
+  document
+    .getElementById('today')
+    .classList.toggle('active', toISODate(weekStart) === toISODate(currentOrNextBusinessWeekStart(new Date())))
   document.getElementById('week-label').textContent = formatWeekNumber(weekStart)
   document.getElementById('week-range').textContent = formatWeekRange(weekStart)
   const grid = document.getElementById('week-grid')
@@ -400,7 +435,8 @@ function companyTitle(app) {
 function eventFormTitle() {
   if (!editingAppId) return t('form.titleUpdate')
   const event = currentEvent()
-  const name = typeDrivenEdit && event === 'passive_message' ? t('app.typePassive') : (EVENT_LABELS[event]?.label ?? event)
+  const name =
+    typeDrivenEdit && event === 'passive_message' ? t('app.typePassive') : (EVENT_LABELS[event]?.label ?? event)
   return `${editingCompany} → ${name}`
 }
 
@@ -440,7 +476,9 @@ function updateTypeFields() {
   document.getElementById('f-jd-optional').classList.toggle('hidden', web)
   document.getElementById('f-jd-req').classList.toggle('hidden', !web)
   // An interview has its meeting link instead.
-  document.getElementById('f-meeting-wrap').classList.toggle('hidden', pendingEdit || !INTERVIEW_EVENTS.includes(currentEvent()))
+  document
+    .getElementById('f-meeting-wrap')
+    .classList.toggle('hidden', pendingEdit || !INTERVIEW_EVENTS.includes(currentEvent()))
 }
 
 // Says under the company which of the typed names are new, so a typo doesn't quietly create a company, and when
@@ -459,7 +497,9 @@ function updateCompanyHint() {
 
 // The agency a client comes through is asked only for a client.
 function updateCompanyType() {
-  document.getElementById('f-via').classList.toggle('hidden', document.getElementById('f-company-type').value !== 'client')
+  document
+    .getElementById('f-via')
+    .classList.toggle('hidden', document.getElementById('f-company-type').value !== 'client')
   updateCompanyHint()
 }
 
@@ -477,7 +517,11 @@ function pickCompany() {
 
 // The Type select of an application being edited. An application with no type yet shows a blank one.
 function fillApplyType(current) {
-  const options = [['email_apply', t('app.typeEmail')], ['passive', t('app.typePassive')], ['web_form', t('app.typeWeb')]]
+  const options = [
+    ['email_apply', t('app.typeEmail')],
+    ['passive', t('app.typePassive')],
+    ['web_form', t('app.typeWeb')],
+  ]
   if (!current) options.unshift(['', '—'])
   const select = document.getElementById('f-apply-type')
   select.innerHTML = options.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')
@@ -516,7 +560,8 @@ function openForm(app = null) {
   document.getElementById('f-event-wrap').classList.toggle('hidden', typeDrivenEdit)
   document.getElementById('f-apply-wrap').classList.toggle('hidden', !typeDrivenEdit)
   document.getElementById('f-recruiter-wrap').classList.toggle('hidden', !typeDrivenEdit)
-  if (typeDrivenEdit) fillApplyType(app.event === 'passive_message' ? 'passive' : (app.applyType ?? detectApplyType(app.jdUrl) ?? ''))
+  if (typeDrivenEdit)
+    fillApplyType(app.event === 'passive_message' ? 'passive' : (app.applyType ?? detectApplyType(app.jdUrl) ?? ''))
   const { recruiters, rest } = typeDrivenEdit ? splitRecruiters(app.notes) : { recruiters: [], rest: app?.notes ?? '' }
   document.getElementById('f-recruiter').value = recruiters.join('\n')
   document.getElementById('f-notes').value = rest
@@ -606,9 +651,12 @@ async function handleFormSubmit(e) {
     if (existing) {
       companyId = existing.id
       // With an agency the client is (re)pointed to it; without one the client is direct.
-      if (companyType === 'client' && (existing.viaCompanyId ?? null) !== viaCompanyId) await api.patch('companies', existing.id, { viaCompanyId })
+      if (companyType === 'client' && (existing.viaCompanyId ?? null) !== viaCompanyId)
+        await api.patch('companies', existing.id, { viaCompanyId })
     } else {
-      companyId = (await api.create('companies', viaCompanyId ? { name, companyType, viaCompanyId } : { name, companyType })).id
+      companyId = (
+        await api.create('companies', viaCompanyId ? { name, companyType, viaCompanyId } : { name, companyType })
+      ).id
     }
 
     const payload = { date, time, event, companyId, viaCompanyId, notes }

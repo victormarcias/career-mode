@@ -82,7 +82,9 @@ export function initPending({ onOpenEvent, getApplications }) {
     const color = kind === 'error' ? 'text-red-400' : kind === 'success' ? 'text-green-400' : 'text-gray-400'
     feedbackEl.className = `flex items-center gap-2 text-xs ${color}`
     const spinner =
-      kind === 'loading' ? '<span class="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-gray-600 border-t-gray-300"></span>' : ''
+      kind === 'loading'
+        ? '<span class="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-gray-600 border-t-gray-300"></span>'
+        : ''
     feedbackEl.innerHTML = `${spinner}<span>${text}</span>`
   }
 
@@ -115,7 +117,12 @@ export function initPending({ onOpenEvent, getApplications }) {
     const queued = count('queued')
     const failed = count('failed')
     if (results.length === 1 && !invalidCount) {
-      const text = { queued: 'pending.queued', queuedBefore: 'pending.alreadyQueued', applied: 'pending.alreadyApplied', failed: 'pending.failed' }
+      const text = {
+        queued: 'pending.queued',
+        queuedBefore: 'pending.alreadyQueued',
+        applied: 'pending.alreadyApplied',
+        failed: 'pending.failed',
+      }
       return { kind: queued ? 'success' : 'error', text: t(text[results[0].outcome]) }
     }
     const parts = []

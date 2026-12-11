@@ -1,6 +1,14 @@
 import { api } from './api.js'
 import { currentTime, toISODate } from './dates.js'
-import { companyHint, findCompany, refreshLinkOpeners, setNotice, typeConflict, typeConflictText, typeFor } from './dom-utils.js'
+import {
+  companyHint,
+  findCompany,
+  refreshLinkOpeners,
+  setNotice,
+  typeConflict,
+  typeConflictText,
+  typeFor,
+} from './dom-utils.js'
 import { t } from './i18n.js'
 
 // The form for an application sent by hand to a company that is new to the app: it asks for
@@ -83,7 +91,6 @@ export function splitRecruiters(notes) {
   return { recruiters, rest: lines.join('\n') }
 }
 
-
 // Creates what is new and returns the event. An existing company is found by name (ignoring case)
 // and reused as it is, except that an agency gets the recruiters that are missing added to its list.
 export async function saveApplication(fields, { companies, now = new Date() }, client = api) {
@@ -95,7 +102,12 @@ export async function saveApplication(fields, { companies, now = new Date() }, c
 
   const recruiters = parseRecruiters(fields.recruiters)
   const website = fields.website.trim() || null
-  const profile = { name: fields.company.trim(), companyType, website, linkedin: linkedinUrl(fields.companyHome) || null }
+  const profile = {
+    name: fields.company.trim(),
+    companyType,
+    website,
+    linkedin: linkedinUrl(fields.companyHome) || null,
+  }
   let companyId
   const found = findCompany(companies, fields.company)
   if (!found) {
@@ -103,7 +115,8 @@ export async function saveApplication(fields, { companies, now = new Date() }, c
   } else {
     companyId = found.id
     const missing = fields.agency ? recruiters.filter((r) => !(found.recruiters ?? []).includes(r)) : []
-    if (missing.length) await client.patch('companies', companyId, { recruiters: [...(found.recruiters ?? []), ...missing] })
+    if (missing.length)
+      await client.patch('companies', companyId, { recruiters: [...(found.recruiters ?? []), ...missing] })
   }
 
   const passive = fields.type === 'passive'
@@ -176,7 +189,10 @@ export function initApplicationForm({ getCompanies }) {
   function updateCompanyHint() {
     setNotice(
       document.getElementById('app-company-hint'),
-      applicationCompanyHint({ company: field('company').value, agency: field('company-type').value === 'agency' }, { companies: getCompanies() }),
+      applicationCompanyHint(
+        { company: field('company').value, agency: field('company-type').value === 'agency' },
+        { companies: getCompanies() },
+      ),
     )
   }
 

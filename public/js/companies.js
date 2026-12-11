@@ -22,7 +22,12 @@ export function inTab(company, key) {
   return (company.status === 'archived') === (key === 'archived')
 }
 
-const plain = (text) => (text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+const plain = (text) =>
+  (text ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
 
 export function matchesSearch(name, query) {
   return plain(name).includes(plain(query))
@@ -46,7 +51,8 @@ const CLOSED_BY_LOOKS = {
 }
 
 export function statusTag(company) {
-  if (company.status !== 'archived') return { emoji: '', text: t('companies.statusActive'), classes: 'bg-gray-800 text-emerald-400' }
+  if (company.status !== 'archived')
+    return { emoji: '', text: t('companies.statusActive'), classes: 'bg-gray-800 text-emerald-400' }
   const key = company.closedBy in CLOSED_BY_LOOKS ? company.closedBy : 'ghosted'
   const { emoji, color } = CLOSED_BY_LOOKS[key]
   return { emoji, text: t(`companies.closedBy.${key}`), classes: `bg-gray-800 ${color}` }
@@ -108,7 +114,9 @@ const NOTES_PREVIEW_CHARS = 300
 function notesPreviewHtml(notes) {
   const text = notes ?? ''
   if (text.length <= NOTES_PREVIEW_CHARS) return renderNotes(text)
-  const cut = /\s/.test(text[NOTES_PREVIEW_CHARS]) ? text.slice(0, NOTES_PREVIEW_CHARS) : text.slice(0, NOTES_PREVIEW_CHARS).replace(/\s\S*$/, '')
+  const cut = /\s/.test(text[NOTES_PREVIEW_CHARS])
+    ? text.slice(0, NOTES_PREVIEW_CHARS)
+    : text.slice(0, NOTES_PREVIEW_CHARS).replace(/\s\S*$/, '')
   return renderNotes(cut) + '…'
 }
 
@@ -283,11 +291,12 @@ function renderList(openId, deps, transition = 'auto') {
 // button. A deep link to a company (from a "Via" link) just opens the list with that card
 // already expanded.
 export function renderCompanies(route, deps) {
-  if (route.openCompanyId && searchText) {  // a link to a company has to find it: the search is cleared
+  if (route.openCompanyId && searchText) {
+    // a link to a company has to find it: the search is cleared
     searchText = ''
     document.getElementById('company-search').value = ''
   }
-  const opened = deps.companiesMap.get(route.openCompanyId)  // and so is its tab: an archived company is not under Active
+  const opened = deps.companiesMap.get(route.openCompanyId) // and so is its tab: an archived company is not under Active
   if (opened) statusFilterKey = tabForCompany(opened, statusFilterKey)
   renderList(route.openCompanyId ?? null, deps)
 }

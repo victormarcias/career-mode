@@ -62,9 +62,12 @@ export function initSidebar() {
   })
 
   apply()
-  requestAnimationFrame(() => nav.classList.add('has-transition'))  // not on load: it would slide in from the full width
+  requestAnimationFrame(() => nav.classList.add('has-transition')) // not on load: it would slide in from the full width
 
-  app.version().then(({ version }) => {
-    if (version) document.getElementById('sidebar-version').textContent = t('sidebar.version', { version })
-  }).catch(() => {}) // no version line is fine, it's not load-bearing
+  app
+    .version()
+    .then(({ version }) => {
+      if (version) document.getElementById('sidebar-version').textContent = t('sidebar.version', { version })
+    })
+    .catch(() => {}) // no version line is fine, it's not load-bearing
 }
