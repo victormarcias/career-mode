@@ -14,6 +14,7 @@ links. Without --watch it runs once; with it, it keeps polling. --chat limits it
 to one chat (the group's id). --chats only lists the chats the bot has
 messages from (id, type, name), without queuing anything. Never prints the token.
 """
+
 import datetime
 import json
 import os
@@ -27,7 +28,9 @@ import urllib.request
 APP = "http://localhost:8333"
 SKIP_HOSTS = {"t.me", "telegram.me", "telegram.org"}
 URL = re.compile(r"https?://[^\s<>\"']+")
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+ROOT = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+)
 OFFSET_FILE = os.path.join(ROOT, "private", "data", "telegram-offset.txt")
 
 
@@ -50,23 +53,31 @@ def clean(url):
 
 
 def extract_urls(message):
-    """The links of one Telegram message (its text or caption, and any text link), in order, without repeats."""
+    """The links of one Telegram message (its text or caption, and any text link), in
+    order, without repeats."""
     found = []
     text = (message.get("text") or "") + "\n" + (message.get("caption") or "")
-    for entity in (message.get("entities") or []) + (message.get("caption_entities") or []):
+    for entity in (message.get("entities") or []) + (
+        message.get("caption_entities") or []
+    ):
         if entity.get("type") == "text_link" and entity.get("url"):
             found.append(entity["url"])
     found += [clean(u) for u in URL.findall(text)]
     urls = []
     for url in found:
         host = (urllib.parse.urlparse(url).hostname or "").lower()
-        if url.startswith(("http://", "https://")) and host not in SKIP_HOSTS and url not in urls:
+        if (
+            url.startswith(("http://", "https://"))
+            and host not in SKIP_HOSTS
+            and url not in urls
+        ):
             urls.append(url)
     return urls
 
 
 def links_from_updates(updates, chat=None):
-    """(url, chat title) for every link of the updates, from one chat when `chat` is given."""
+    """(url, chat title) for every link of the updates, from one chat when `chat` is
+    given."""
     links = []
     for update in updates:
         message = update.get("message") or update.get("channel_post")
@@ -86,38 +97,58 @@ def next_offset(updates, current=0):
 
 def request(method, url, data=None):
     body = json.dumps(data).encode() if data is not None else None
-    req = urllib.request.Request(url, data=body, method=method, headers={"Content-Type": "application/json"})
+    req = urllib.request.Request(
+        url, data=body, method=method, headers={"Content-Type": "application/json"}
+    )
     with urllib.request.urlopen(req, timeout=60) as response:
         raw = response.read()
     return json.loads(raw) if raw else None
 
 
 def telegram(token, method, **params):
-    url = "https://api.telegram.org/bot%s/%s?%s" % (token, method, urllib.parse.urlencode(params))
+    url = "https://api.telegram.org/bot%s/%s?%s" % (
+        token,
+        method,
+        urllib.parse.urlencode(params),
+    )
     try:
         return request("GET", url)["result"]
     except urllib.error.HTTPError as error:  # the URL holds the token: never show it
         if error.code == 409:
-            raise SystemExit("Telegram says another program is already reading this bot's messages "
-                             "(a webhook, or the agent's Telegram channel). Stop that one first.")
-        raise SystemExit("Telegram answered %s for %s." % (error.code, method))
+            raise SystemExit(
+                "Telegram says another program is already reading this bot's messages "
+                "(a webhook, or the agent's Telegram channel). Stop that one first."
+            ) from error
+        raise SystemExit(
+            "Telegram answered %s for %s." % (error.code, method)
+        ) from error
     except urllib.error.URLError as error:
-        raise SystemExit("Could not reach Telegram: %s" % error.reason)
+        raise SystemExit("Could not reach Telegram: %s" % error.reason) from error
 
 
 def already_queued(url):
     for candidate in {url, url.split("?")[0]}:
-        if request("GET", "%s/api/events?jdUrl=%s" % (APP, urllib.parse.quote(candidate, safe=""))):
+        if request(
+            "GET",
+            "%s/api/events?jdUrl=%s" % (APP, urllib.parse.quote(candidate, safe="")),
+        ):
             return True
     return False
 
 
 def queue(url, title):
-    return request("POST", APP + "/api/events", {
-        "event": "pending", "date": datetime.date.today().isoformat(), "jdUrl": url,
-        # the event-notes format of AGENTS.md (Data): one emoji line per fact
-        "applyType": "web_form", "notes": "🔗 Source: Telegram, %s" % title,
-    })
+    return request(
+        "POST",
+        APP + "/api/events",
+        {
+            "event": "pending",
+            "date": datetime.date.today().isoformat(),
+            "jdUrl": url,
+            # the event-notes format of AGENTS.md (Data): one emoji line per fact
+            "applyType": "web_form",
+            "notes": "🔗 Source: Telegram, %s" % title,
+        },
+    )
 
 
 def read_offset():
@@ -136,7 +167,13 @@ def save_offset(offset):
 
 def run_once(token, chat=None):
     offset = read_offset()
-    updates = telegram(token, "getUpdates", offset=offset, timeout=0, allowed_updates=json.dumps(["message", "channel_post"]))
+    updates = telegram(
+        token,
+        "getUpdates",
+        offset=offset,
+        timeout=0,
+        allowed_updates=json.dumps(["message", "channel_post"]),
+    )
     for url, title in links_from_updates(updates, chat):
         if already_queued(url):
             print("skipped (already in the Calendar): %s" % url)
@@ -149,20 +186,38 @@ def run_once(token, chat=None):
 
 
 def list_chats(token):
-    """The chats of the waiting messages. It does not move the offset, so nothing is lost."""
-    updates = telegram(token, "getUpdates", offset=read_offset(), timeout=0, allowed_updates=json.dumps(["message", "channel_post"]))
+    """The chats of the waiting messages. It does not move the offset, so nothing is
+    lost."""
+    updates = telegram(
+        token,
+        "getUpdates",
+        offset=read_offset(),
+        timeout=0,
+        allowed_updates=json.dumps(["message", "channel_post"]),
+    )
     chats = {}
     for update in updates:
-        info = (update.get("message") or update.get("channel_post") or {}).get("chat") or {}
+        info = (update.get("message") or update.get("channel_post") or {}).get(
+            "chat"
+        ) or {}
         if "id" in info:
-            chats[info["id"]] = "%s  %s  %s" % (info["id"], info.get("type", "?"), info.get("title") or info.get("username") or "private chat")
-    print("\n".join(chats.values()) or "No waiting messages: write something in the group and run it again.")
+            chats[info["id"]] = "%s  %s  %s" % (
+                info["id"],
+                info.get("type", "?"),
+                info.get("title") or info.get("username") or "private chat",
+            )
+    print(
+        "\n".join(chats.values())
+        or "No waiting messages: write something in the group and run it again."
+    )
 
 
 def main():
     args = sys.argv[1:]
     chat = args[args.index("--chat") + 1] if "--chat" in args else None
-    token = load_env(os.path.join(ROOT, ".env")).get("TELEGRAM_BOT_TOKEN") or os.environ.get("TELEGRAM_BOT_TOKEN")
+    token = load_env(os.path.join(ROOT, ".env")).get(
+        "TELEGRAM_BOT_TOKEN"
+    ) or os.environ.get("TELEGRAM_BOT_TOKEN")
     if not token:
         sys.exit("TELEGRAM_BOT_TOKEN not found in .env or the environment.")
     if "--chats" in args:

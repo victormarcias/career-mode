@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """Command line for the career-mode database.
-
-    python server/cli.py export [DIR]            write DIR/calendar.csv and DIR/companies.csv (default: backup)
+    python server/cli.py export [DIR]
+        write DIR/calendar.csv and DIR/companies.csv (default: backup)
     python server/cli.py import DIR [--replace]  load those files
                                                  --replace empties the database first
     python server/cli.py stats                   how many rows each table has
-    python server/cli.py backup-dir              print the backup folder, which is always backup
-    python server/cli.py profile-pdf [FILE]      a PDF of profile/profile.md to open in Google Docs (default: backup/profile/profile.pdf);
-                                                 needs Chrome or Chromium to print it
-    python server/cli.py outreach-pdf [FILE]     the same for profile/outreach.md, your messages (default: backup/profile/outreach.pdf)
-
+    python server/cli.py backup-dir
+        print the backup folder, which is always backup
+    python server/cli.py profile-pdf [FILE]
+        a PDF of profile/profile.md to open in Google Docs
+        (default: backup/profile/profile.pdf);
+        needs Chrome or Chromium to print it
+    python server/cli.py outreach-pdf [FILE]
+        the same for profile/outreach.md, your messages
+        (default: backup/profile/outreach.pdf)
 Add `--db FILE` to use another database than data/career-mode.db. The CSV files are the
 exchange format: a snapshot to keep, move to another computer or seed a new install.
 """
+
 import argparse
 import csv
 import io
@@ -20,14 +25,19 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sqlalchemy import func, select  # noqa: E402
-
 from app import models, snapshot  # noqa: E402
-from app.database import DEFAULT_DB_PATH, ROOT, create_schema, make_engine, session_factory  # noqa: E402
+from app.database import (
+    DEFAULT_DB_PATH,
+    ROOT,
+    create_schema,
+    make_engine,
+    session_factory,
+)  # noqa: E402
 from app.profile_pdf import render_pdf  # noqa: E402
 from app.settings import BACKUP_DIR  # noqa: E402
+from sqlalchemy import func, select  # noqa: E402
 
-PROFILE_DIR = ROOT / 'profile'
+PROFILE_DIR = ROOT / "profile"
 
 
 def read_snapshot(directory):
@@ -36,10 +46,10 @@ def read_snapshot(directory):
     for key, filename in snapshot.CSV_FILES.items():
         path = os.path.join(directory, filename)
         if os.path.exists(path):
-            with open(path, encoding='utf-8', newline='') as f:
+            with open(path, encoding="utf-8", newline="") as f:
                 texts[key] = f.read()
     if not texts:
-        sys.exit('No calendar.csv or companies.csv found in %s' % directory)
+        sys.exit("No calendar.csv or companies.csv found in %s" % directory)
     try:
         return snapshot.parse_csv(**texts)
     except ValueError as err:
@@ -48,11 +58,18 @@ def read_snapshot(directory):
 
 def markdown_pdf(name, out):
     """Writes the PDF of profile/<name>.md to `out`, or exits saying what is missing."""
-    source = PROFILE_DIR / (name + '.md')
+    source = PROFILE_DIR / (name + ".md")
     if not source.is_file():
-        sys.exit('There is no profile/%s.md to make a PDF of' % name)
-    text = source.read_text(encoding='utf-8')
-    title = next((line.lstrip('# ').strip() for line in text.splitlines() if line.startswith('# ')), name.capitalize())
+        sys.exit("There is no profile/%s.md to make a PDF of" % name)
+    text = source.read_text(encoding="utf-8")
+    title = next(
+        (
+            line.lstrip("# ").strip()
+            for line in text.splitlines()
+            if line.startswith("# ")
+        ),
+        name.capitalize(),
+    )
     try:
         return render_pdf(text, out, title=title)
     except RuntimeError as err:
@@ -60,47 +77,73 @@ def markdown_pdf(name, out):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=('export', 'import', 'stats', 'backup-dir', 'profile-pdf', 'outreach-pdf'))
-    parser.add_argument('directory', nargs='?')
-    parser.add_argument('--db', default=str(DEFAULT_DB_PATH))
-    parser.add_argument('--replace', action='store_true')
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "command",
+        choices=(
+            "export",
+            "import",
+            "stats",
+            "backup-dir",
+            "profile-pdf",
+            "outreach-pdf",
+        ),
+    )
+    parser.add_argument("directory", nargs="?")
+    parser.add_argument("--db", default=str(DEFAULT_DB_PATH))
+    parser.add_argument("--replace", action="store_true")
     args = parser.parse_args(argv)
 
-    if args.command == 'backup-dir':  # for the scripts: no database involved
+    if args.command == "backup-dir":  # for the scripts: no database involved
         print(BACKUP_DIR)
         return
-    if args.command in ('profile-pdf', 'outreach-pdf'):  # no database involved either
-        name = args.command.split('-')[0]
-        print(markdown_pdf(name, args.directory or os.path.join(BACKUP_DIR, 'profile', name + '.pdf')))
+    if args.command in ("profile-pdf", "outreach-pdf"):  # no database involved either
+        name = args.command.split("-")[0]
+        print(
+            markdown_pdf(
+                name,
+                args.directory or os.path.join(BACKUP_DIR, "profile", name + ".pdf"),
+            )
+        )
         return
     create_schema(args.db)
     engine = make_engine(args.db)
     with session_factory(engine)() as session:
-        if args.command == 'stats':
+        if args.command == "stats":
             for model in (models.Company, models.CompanyRecruiter, models.Event):
-                print('%-18s %d' % (model.__tablename__, session.scalar(select(func.count()).select_from(model))))
-        elif args.command == 'export':
+                print(
+                    "%-18s %d"
+                    % (
+                        model.__tablename__,
+                        session.scalar(select(func.count()).select_from(model)),
+                    )
+                )
+        elif args.command == "export":
             directory = args.directory or BACKUP_DIR
             os.makedirs(directory, exist_ok=True)
             for name, text in snapshot.export_csv(session).items():
                 path = os.path.join(directory, snapshot.CSV_FILES[name])
-                with open(path, 'w', encoding='utf-8', newline='') as f:
+                with open(path, "w", encoding="utf-8", newline="") as f:
                     f.write(text)
-                print('Wrote %d rows to %s' % (len(list(csv.reader(io.StringIO(text, newline='')))) - 1, path))
+                print(
+                    "Wrote %d rows to %s"
+                    % (len(list(csv.reader(io.StringIO(text, newline="")))) - 1, path)
+                )
         else:
             if not args.directory:
-                sys.exit('import needs a directory')
+                sys.exit("import needs a directory")
             data, read_warnings = read_snapshot(args.directory)
             report = snapshot.import_snapshot(session, data, replace=args.replace)
-            report['warnings'] = read_warnings + report['warnings']
-            print('Imported %(companies)d companies, %(events)d events.' % report)
-            for line in report['warnings']:
-                print('  warning:', line)
-            for line in report['skipped']:
-                print('  skipped:', line)
+            report["warnings"] = read_warnings + report["warnings"]
+            print("Imported %(companies)d companies, %(events)d events." % report)
+            for line in report["warnings"]:
+                print("  warning:", line)
+            for line in report["skipped"]:
+                print("  skipped:", line)
     engine.dispose()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

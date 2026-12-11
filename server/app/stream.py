@@ -4,6 +4,7 @@ A background task watches the database file, so a change made by anything
 (this server, a skill, the command line) reaches the pages, not just the
 changes that went through the API.
 """
+
 import asyncio
 import sqlite3
 from pathlib import Path
@@ -27,13 +28,13 @@ class Broadcaster:
     def publish(self):
         for queue in list(self._queues):
             try:
-                queue.put_nowait('changed')
+                queue.put_nowait("changed")
             except asyncio.QueueFull:
                 pass  # that page already has a refresh pending
 
 
 def _data_version(conn: sqlite3.Connection) -> int:
-    return conn.execute('PRAGMA data_version').fetchone()[0]
+    return conn.execute("PRAGMA data_version").fetchone()[0]
 
 
 async def watch_database(db_path: Path, broadcaster: Broadcaster):
@@ -54,12 +55,12 @@ async def watch_database(db_path: Path, broadcaster: Broadcaster):
 async def event_stream(broadcaster: Broadcaster):
     queue = broadcaster.subscribe()
     try:
-        yield 'retry: 1000\n\n'
+        yield "retry: 1000\n\n"
         while True:
             try:
                 await asyncio.wait_for(queue.get(), PING_SECONDS)
-                yield 'data: changed\n\n'
+                yield "data: changed\n\n"
             except asyncio.TimeoutError:
-                yield ': ping\n\n'  # keeps the connection from being cut as idle
+                yield ": ping\n\n"  # keeps the connection from being cut as idle
     finally:
         broadcaster.unsubscribe(queue)
