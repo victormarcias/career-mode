@@ -15,14 +15,14 @@ POLL_SECONDS = 0.4
 
 class Broadcaster:
     def __init__(self):
-        self._queues: set[asyncio.Queue] = set()
+        self._queues: set[asyncio.Queue[str]] = set()
 
-    def subscribe(self) -> asyncio.Queue:
-        queue: asyncio.Queue = asyncio.Queue(maxsize=20)
+    def subscribe(self) -> asyncio.Queue[str]:
+        queue: asyncio.Queue[str] = asyncio.Queue(maxsize=20)
         self._queues.add(queue)
         return queue
 
-    def unsubscribe(self, queue: asyncio.Queue):
+    def unsubscribe(self, queue: asyncio.Queue[str]):
         self._queues.discard(queue)
 
     def publish(self):

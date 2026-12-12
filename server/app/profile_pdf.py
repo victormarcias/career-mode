@@ -60,9 +60,9 @@ pre code { color: #000; }
 
 
 def _inline(text: str) -> str:
-    spans = []
+    spans: list[str] = []
 
-    def hold(match):
+    def hold(match: re.Match[str]) -> str:
         spans.append("<code>%s</code>" % match.group(1))
         return "\u0000%d\u0000" % (len(spans) - 1)
 
@@ -83,18 +83,21 @@ def _indent(line: str) -> int:
     return len(line) - len(line.lstrip(" "))
 
 
-def _list(lines: list, start: int):
+def _list(lines: list[str], start: int) -> tuple[str, int]:
     """The list that starts at lines[start] (its items are at that line's indent):
     (html, next line)."""
     base = _indent(lines[start])
-    ordered = bool(re.fullmatch(r"\d+\.", MARKER.match(lines[start]).group(2)))
-    items = []
+    first = MARKER.match(lines[start])
+    assert first is not None
+    ordered = bool(re.fullmatch(r"\d+\.", first.group(2)))
+    items: list[str] = []
     i = start
     while i < len(lines):
         marker = MARKER.match(lines[i])
         if not marker or _indent(lines[i]) != base:
             break
-        text, children = marker.group(3), []
+        text = marker.group(3)
+        children: list[str] = []
         i += 1
         while i < len(lines):  # what is indented under the item belongs to it
             j = i
@@ -106,7 +109,7 @@ def _list(lines: list, start: int):
                 nested, i = _list(lines, j)
                 children.append(nested)
             else:
-                paragraph = []
+                paragraph: list[str] = []
                 while (
                     j < len(lines)
                     and lines[j].strip()
@@ -124,22 +127,22 @@ def _list(lines: list, start: int):
 
 def markdown_to_html(markdown: str) -> str:
     lines = markdown.replace("\r\n", "\n").split("\n")
-    out = []
+    out: list[str] = []
     i = 0
     while i < len(lines):
         line = lines[i]
         if not line.strip():
             i += 1
         elif line.strip().startswith("```"):
-            code = []
+            code: list[str] = []
             i += 1
             while i < len(lines) and not lines[i].strip().startswith("```"):
                 code.append(lines[i])
                 i += 1
             i += 1
             out.append("<pre><code>%s</code></pre>" % html.escape("\n".join(code)))
-        elif HEADING.match(line):
-            hashes, title = HEADING.match(line).groups()
+        elif heading := HEADING.match(line):
+            hashes, title = heading.groups()
             out.append(
                 "<h%d>%s</h%d>" % (len(hashes), _inline(title.strip()), len(hashes))
             )
@@ -148,7 +151,7 @@ def markdown_to_html(markdown: str) -> str:
             block, i = _list(lines, i)
             out.append(block)
         else:
-            paragraph = []
+            paragraph: list[str] = []
             while (
                 i < len(lines)
                 and lines[i].strip()
@@ -183,7 +186,10 @@ def find_browser() -> Optional[str]:
 
 
 def render_pdf(
-    markdown: str, out_path, title: str = "Profile", browser: Optional[str] = None
+    markdown: str,
+    out_path: str | Path,
+    title: str = "Profile",
+    browser: Optional[str] = None,
 ) -> Path:
     """Writes the PDF of `markdown` to out_path. Raises RuntimeError, saying why, when
     it can't."""

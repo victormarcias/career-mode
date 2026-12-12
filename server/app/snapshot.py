@@ -4,6 +4,8 @@ API."""
 import csv
 import io
 import re
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from typing import Any
 
 from pydantic import ValidationError
 from sqlalchemy import delete
@@ -14,7 +16,7 @@ from .models import Company, CompanyRecruiter, CompanyType, Event
 from .schemas import CompanyIn, CompanyOut, EventIn, EventOut
 
 
-def export_snapshot(session: Session) -> dict:
+def export_snapshot(session: Session) -> dict[str, Any]:
     """What the JSON holds, in the API's own camelCase shape."""
     return {
         "companies": [
@@ -67,7 +69,7 @@ RECRUITER_SEPARATOR = (
 _FORMULA = re.compile(r"^'*[=+\-@\t\r]")
 
 
-def _escape_cell(value):
+def _escape_cell(value: object) -> str:
     """A spreadsheet runs a cell that starts with = + - @ as a formula, so those get a
     leading '. Reversible: a value that already starts with ' before such a character
     gets one more."""
@@ -75,14 +77,14 @@ def _escape_cell(value):
     return "'" + value if _FORMULA.match(value) else value
 
 
-def _unescape_cell(value):
+def _unescape_cell(value: str | None) -> str | None:
     value = value or ""
     if value.startswith("'") and _FORMULA.match(value[1:]):
         value = value[1:]
     return value or None
 
 
-def _write_csv(columns, rows) -> str:
+def _write_csv(columns: Sequence[str], rows: Iterable[dict[str, Any]]) -> str:
     out = io.StringIO(newline="")
     writer = csv.DictWriter(out, fieldnames=columns, lineterminator="\n")
     writer.writeheader()
@@ -91,7 +93,7 @@ def _write_csv(columns, rows) -> str:
     return out.getvalue()
 
 
-def export_csv(session: Session) -> dict:
+def export_csv(session: Session) -> dict[str, Any]:
     """{'calendar': text, 'companies': text}: everything in the database as two CSV
     files."""
     data = export_snapshot(session)
@@ -133,7 +135,9 @@ def export_csv(session: Session) -> dict:
     }
 
 
-def _read_csv(text: str, required, name: str):
+def _read_csv(
+    text: str, required: Sequence[str], name: str
+) -> Iterator[tuple[int, dict[str, str | None]]]:
     reader = csv.DictReader(io.StringIO((text or "").lstrip("\ufeff"), newline=""))
     if not reader.fieldnames or not set(required) <= set(reader.fieldnames):
         raise ValueError(
@@ -144,12 +148,14 @@ def _read_csv(text: str, required, name: str):
         yield number, {k: _unescape_cell(v) for k, v in raw.items() if k}
 
 
-def parse_csv(calendar: str = None, companies: str = None):
+def parse_csv(
+    calendar: str | None = None, companies: str | None = None
+) -> tuple[dict[str, list[dict[str, Any]]], list[str]]:
     """Reads what export_csv() writes (either file may be missing). Returns (snapshot,
     warnings), ready for import_snapshot(); a row that can't be read is left out and
     reported."""
-    data = {"companies": [], "events": []}
-    warnings = []
+    data: dict[str, list[dict[str, Any]]] = {"companies": [], "events": []}
+    warnings: list[str] = []
     for number, row in (
         _read_csv(companies, ("id", "name", "company_type"), "companies.csv")
         if companies
@@ -212,14 +218,21 @@ def _reason(err: Exception) -> str:
     return getattr(err, "message", str(err))
 
 
-def import_snapshot(session: Session, snapshot: dict, replace: bool = False) -> dict:
+def import_snapshot(
+    session: Session, snapshot: dict[str, Any], replace: bool = False
+) -> dict[str, Any]:
     """Loads companies and events, keeping their ids.
     Accepts what export_snapshot() writes (a stored `companyLabel` and `status` are
     ignored: both are derived). Nothing aborts the whole import: a record that can't be
     loaded is skipped and reported, and a dangling reference is cut (the event or client
     is kept, unlinked) and reported.
     """
-    report = {"companies": 0, "events": 0, "warnings": [], "skipped": []}
+    report: dict[str, Any] = {
+        "companies": 0,
+        "events": 0,
+        "warnings": [],
+        "skipped": [],
+    }
     companies = snapshot["companies"]
     events = snapshot["events"]
 
@@ -228,7 +241,7 @@ def import_snapshot(session: Session, snapshot: dict, replace: bool = False) -> 
             session.execute(delete(model))
         session.flush()
 
-    def attempt(kind, record, load):
+    def attempt(kind: str, record: dict[str, Any], load: Callable[[], None]) -> None:
         label = record.get("id") or record.get("name")
         try:
             if record.get("id") and session.get(
@@ -273,20 +286,20 @@ def import_snapshot(session: Session, snapshot: dict, replace: bool = False) -> 
             )
             c = {**c, "viaCompanyId": None}
 
-        def load_company(c=c):
+        def load_company(c: dict[str, Any] = c) -> None:
             data = CompanyIn.model_validate(c)
-            if crud._name_owner(session, data.name):
+            if crud.name_owner(session, data.name):
                 raise crud.DomainError(
                     409, 'a company named "%s" is already there' % data.name
                 )
-            fields = crud._fields(data)
-            crud._check_via(
+            fields = crud.company_fields(data)
+            crud.check_via(
                 session, fields["company_type"], fields["via_company_id"], c.get("id")
             )
-            company = Company(id=crud._check_id(c.get("id")), **fields)
+            company = Company(id=crud.check_id(c.get("id")), **fields)
             session.add(company)
             session.flush()
-            crud._set_recruiters(session, company, data.recruiters)
+            crud.set_recruiters(session, company, data.recruiters)
 
         attempt("companies", c, load_company)
 
@@ -300,12 +313,12 @@ def import_snapshot(session: Session, snapshot: dict, replace: bool = False) -> 
                 )
                 e[key] = None
 
-        def load_event(e=e):
+        def load_event(e: dict[str, Any] = e) -> None:
             data = EventIn.model_validate(e)
-            columns = crud._checked_event_columns(session, data)
+            columns = crud.checked_event_columns(session, data)
             session.add(
                 Event(
-                    id=crud._check_id(e.get("id") or crud.uuid.uuid4().hex[:20]),
+                    id=crud.check_id(e.get("id") or crud.uuid.uuid4().hex[:20]),
                     **columns,
                 )
             )

@@ -6,6 +6,7 @@ the tables from here, and a database made with an older version is rebuilt from 
 backup (see AGENTS.md).
 """
 
+from collections.abc import Iterable
 from enum import Enum
 from typing import Optional
 
@@ -84,7 +85,7 @@ class CompanyStatus(str, Enum):
     archived = "archived"
 
 
-def _in(column, values):
+def _in(column: str, values: Iterable[object]) -> str:
     return "%s IN (%s)" % (column, ", ".join("'%s'" % v for v in values))
 
 
@@ -94,6 +95,11 @@ class Company(Base):
     crud.company_status)."""
 
     __tablename__ = "companies"
+    __allow_unmapped__ = True
+
+    # Not columns: crud fills them in from the events of the company.
+    status: str
+    closed_by: Optional[str]
 
     id: Mapped[str] = mapped_column(
         String, primary_key=True

@@ -12,10 +12,11 @@ is sent from here, as a reply when it answers one.
 
 import smtplib
 import ssl
+from collections.abc import Callable
 from email.message import EmailMessage
 from email.utils import formataddr
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 import certifi
 
@@ -133,9 +134,9 @@ def send(
     body: str,
     attach_cv: bool = True,
     from_name: Optional[str] = None,
-    send_with=smtp_send,
+    send_with: Callable[..., None] = smtp_send,
     in_reply_to: Optional[str] = None,
-) -> dict:
+) -> dict[str, Any]:
     sender = settings.get("EMAIL_ADDRESS", env_path)
     password = settings.get("EMAIL_PASSWORD", env_path)
     if not sender or not password:

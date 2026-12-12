@@ -1,9 +1,11 @@
 """Engine, sessions and the schema."""
 
 from pathlib import Path
+from sqlite3 import Connection
+from typing import Any
 
-from sqlalchemy import create_engine, event, inspect
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy import Engine, create_engine, event, inspect
+from sqlalchemy.orm import Session, sessionmaker
 
 from .models import Base
 
@@ -14,7 +16,7 @@ DEFAULT_DB_PATH = (
 )  # always this file: it is not a setting
 
 
-def make_engine(db_path):
+def make_engine(db_path: str | Path) -> Engine:
     """A SQLite engine that enforces foreign keys (SQLite ignores them unless asked, per
     connection)."""
     db_path = Path(db_path)
@@ -24,7 +26,7 @@ def make_engine(db_path):
     )
 
     @event.listens_for(engine, "connect")
-    def _on_connect(dbapi_connection, _record):
+    def _on_connect(dbapi_connection: Connection, _record: Any) -> None:
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys = ON")
         cursor.execute("PRAGMA journal_mode = WAL")  # readers don't block the writer
@@ -33,7 +35,7 @@ def make_engine(db_path):
     return engine
 
 
-def create_schema(db_path=None):
+def create_schema(db_path: str | Path | None = None) -> None:
     """Creates the tables that are missing. Safe to run on every start.
     There are no migrations: the database always has the latest schema. When a model
     changes, an existing file keeps the old one, so this refuses to start and says how
@@ -46,7 +48,7 @@ def create_schema(db_path=None):
     try:
         Base.metadata.create_all(engine)
         existing = inspect(engine)
-        stale = []
+        stale: list[str] = []
         for table in Base.metadata.sorted_tables:
             have = {c["name"] for c in existing.get_columns(table.name)}
             stale += [
@@ -65,5 +67,5 @@ def create_schema(db_path=None):
         engine.dispose()
 
 
-def session_factory(engine):
+def session_factory(engine: Engine) -> sessionmaker[Session]:
     return sessionmaker(engine, expire_on_commit=False)

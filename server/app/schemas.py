@@ -7,7 +7,7 @@ the interactive docs at /docs.
 
 import datetime
 import re
-from typing import Annotated, Optional
+from typing import Annotated, Any, Optional, cast
 
 from pydantic import (
     BaseModel,
@@ -33,7 +33,7 @@ class CamelModel(BaseModel):
     )
 
 
-def _blank_to_none(value):
+def _blank_to_none(value: Any) -> Any:
     if isinstance(value, str):
         value = value.strip()
         return value or None
@@ -48,11 +48,12 @@ Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 # ---------- Companies ----------
 
 
-def _recruiter_urls(value):
+def _recruiter_urls(value: Any) -> Any:
     if value is None:
         return []
     if isinstance(value, list):
-        return [u.strip() for u in value if isinstance(u, str) and u.strip()]
+        items = cast(list[Any], value)
+        return [u.strip() for u in items if isinstance(u, str) and u.strip()]
     return value
 
 
@@ -85,7 +86,7 @@ class CompanyFields(CamelModel):
 
     @field_validator("recruiters", mode="before")
     @classmethod
-    def _recruiters(cls, value):
+    def _recruiters(cls, value: Any) -> Any:
         return _recruiter_urls(value)
 
 
@@ -115,7 +116,7 @@ class CompanyPatch(CamelModel):
 
     @field_validator("recruiters", mode="before")
     @classmethod
-    def _recruiters(cls, value):
+    def _recruiters(cls, value: Any) -> Any:
         return _recruiter_urls(value) if isinstance(value, list) else value
 
 
@@ -145,7 +146,7 @@ class CompanyOut(CamelModel):
 
     @field_validator("recruiters", mode="before")
     @classmethod
-    def _urls(cls, value):
+    def _urls(cls, value: Any) -> list[Any]:
         return [r.url if hasattr(r, "url") else r for r in value]
 
 
@@ -154,7 +155,7 @@ class CompanyOut(CamelModel):
 _DATE = "a real date like 2026-10-08"
 
 
-def _check_date(value):
+def _check_date(value: str) -> str:
     try:
         datetime.date.fromisoformat(value)
     except (TypeError, ValueError):
@@ -162,7 +163,7 @@ def _check_date(value):
     return value
 
 
-def _check_time(value):
+def _check_time(value: str | None) -> str | None:
     if value is not None and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", value):
         raise ValueError("must look like 15:30")
     return value
@@ -231,12 +232,12 @@ class EventPatch(CamelModel):
 
     @field_validator("date")
     @classmethod
-    def _date(cls, value):
+    def _date(cls, value: str | None) -> str | None:
         return value if value is None else _check_date(value)
 
     @field_validator("time")
     @classmethod
-    def _time(cls, value):
+    def _time(cls, value: str | None) -> str | None:
         return _check_time(value)
 
 

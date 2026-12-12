@@ -14,14 +14,14 @@ from app.main import create_app  # noqa: E402
 from app.settings import DEFAULT_PORT, ENV_PATH, load_env_file  # noqa: E402
 
 
-def bind(host, port):
+def bind(host: str, port: int) -> socket.socket:
     sock = socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     sock.bind((host, port))
     return sock
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(
         description="career-mode: the app and its API, on localhost."
     )
@@ -52,7 +52,7 @@ def main():
     if args.port is None:
         args.port = int(os.environ.get("PORT", DEFAULT_PORT))
 
-    sockets = []
+    sockets: list[socket.socket] = []
     try:
         sockets.append(bind("127.0.0.1", args.port))
     except OSError as err:

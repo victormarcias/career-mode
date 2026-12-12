@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Any, Optional
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
@@ -91,8 +91,8 @@ def get_secret(name: str, request: Request):
         ".env file."
     ),
 )
-def put_env(update: EnvUpdate, request: Request):
-    cleaned = {}
+def put_env(update: EnvUpdate, request: Request) -> list[dict[str, Any]]:
+    cleaned: dict[str, Optional[str]] = {}
     for name, value in update.values.items():
         if name not in settings.BY_NAME:
             raise DomainError(422, 'Unknown setting "%s"' % name)

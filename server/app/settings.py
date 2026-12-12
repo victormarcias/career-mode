@@ -11,7 +11,7 @@ import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 from . import google_calendar
 from .database import ROOT
@@ -34,7 +34,7 @@ class EnvVar:
     secret: bool = False
     default: Optional[str] = None
     restart_required: bool = False  # read once when the server starts
-    choices: Optional[tuple] = (
+    choices: Optional[tuple[str, ...]] = (
         None  # the only values it accepts, which the page offers as a list
     )
 
@@ -148,12 +148,12 @@ def _quote(value: str) -> str:
     )
 
 
-def read_env_file(path: Path = ENV_PATH) -> dict:
+def read_env_file(path: Path = ENV_PATH) -> dict[str, str]:
     try:
         lines = Path(path).read_text(encoding="utf-8").splitlines()
     except FileNotFoundError:
         return {}
-    values = {}
+    values: dict[str, str] = {}
     for line in lines:
         match = _LINE.match(line)
         if match and not line.lstrip().startswith("#"):
@@ -177,8 +177,9 @@ def validate(name: str, value: str) -> str:
         raise ValueError('"%s" is empty: remove it instead' % name)
     if "\n" in value or "\r" in value or "\x00" in value:
         raise ValueError('"%s" must be a single line' % name)
-    if BY_NAME[name].choices and value not in BY_NAME[name].choices:
-        raise ValueError("Choose one of: %s" % ", ".join(BY_NAME[name].choices))
+    choices = BY_NAME[name].choices
+    if choices and value not in choices:
+        raise ValueError("Choose one of: %s" % ", ".join(choices))
     if name == "PORT" and not (value.isdigit() and 1 <= int(value) <= 65535):
         raise ValueError("The port must be a number between 1 and 65535")
     if name == "GEMINI_API_KEY" and re.search(r"\s", value):
@@ -219,7 +220,7 @@ def validate(name: str, value: str) -> str:
     return value
 
 
-def update_env_file(updates: dict, path: Path = ENV_PATH):
+def update_env_file(updates: dict[str, Optional[str]], path: Path = ENV_PATH) -> None:
     """Sets (str) or removes (None) the given variables, leaving every other line as it
     was."""
     path = Path(path)
@@ -227,14 +228,16 @@ def update_env_file(updates: dict, path: Path = ENV_PATH):
         lines = path.read_text(encoding="utf-8").splitlines()
     except FileNotFoundError:
         lines = []
-    out, seen = [], set()
+    out: list[str] = []
+    seen: set[str] = set()
     for line in lines:
         match = _LINE.match(line)
         name = match.group(1) if match and not line.lstrip().startswith("#") else None
         if name in updates:
             seen.add(name)
-            if updates[name] is not None:
-                out.append("%s=%s" % (name, _quote(updates[name])))
+            new_value = updates[name]
+            if new_value is not None:
+                out.append("%s=%s" % (name, _quote(new_value)))
         else:
             out.append(line)
     out += [
@@ -263,9 +266,9 @@ def reveal(name: str, path: Path = ENV_PATH) -> Optional[str]:
     return get(name, path)
 
 
-def describe(path: Path = ENV_PATH) -> list:
+def describe(path: Path = ENV_PATH) -> list[dict[str, Any]]:
     """Every known variable with what the file holds, as the API reports it."""
-    rows = []
+    rows: list[dict[str, Any]] = []
     for var in ENV_VARS:
         value = get(var.name, path)
         rows.append(

@@ -23,6 +23,9 @@ import csv
 import io
 import os
 import sys
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from app import models, snapshot  # noqa: E402
@@ -40,9 +43,11 @@ from sqlalchemy import func, select  # noqa: E402
 PROFILE_DIR = ROOT / "profile"
 
 
-def read_snapshot(directory):
+def read_snapshot(
+    directory: str | Path,
+) -> tuple[dict[str, list[dict[str, Any]]], list[str]]:
     """(snapshot, warnings) from DIR/calendar.csv + companies.csv."""
-    texts = {}
+    texts: dict[str, str] = {}
     for key, filename in snapshot.CSV_FILES.items():
         path = os.path.join(directory, filename)
         if os.path.exists(path):
@@ -56,7 +61,7 @@ def read_snapshot(directory):
         sys.exit(str(err))
 
 
-def markdown_pdf(name, out):
+def markdown_pdf(name: str, out: str | Path) -> Path:
     """Writes the PDF of profile/<name>.md to `out`, or exits saying what is missing."""
     source = PROFILE_DIR / (name + ".md")
     if not source.is_file():
@@ -76,7 +81,7 @@ def markdown_pdf(name, out):
         sys.exit(str(err))
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )

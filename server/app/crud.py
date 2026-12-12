@@ -3,13 +3,15 @@
 import re
 import unicodedata
 import uuid
-from typing import Optional
+from collections.abc import Sequence
+from typing import Any, Optional, TypeVar
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session
 
 from .models import (
     CLOSING_EVENTS,
+    Base,
     Company,
     CompanyRecruiter,
     CompanyStatus,
@@ -37,7 +39,10 @@ def slugify(text: str) -> str:
     return re.sub(r"(^-|-$)", "", re.sub(r"[^a-z0-9]+", "-", text))
 
 
-def _unique_id(session: Session, model, base: str) -> str:
+_Model = TypeVar("_Model", bound=Base)
+
+
+def _unique_id(session: Session, model: type[Base], base: str) -> str:
     candidate, n = base, 2
     while session.get(model, candidate) is not None:
         candidate = "%s-%d" % (base, n)
@@ -45,20 +50,20 @@ def _unique_id(session: Session, model, base: str) -> str:
     return candidate
 
 
-def _check_id(value: str) -> str:
+def check_id(value: str | None) -> str:
     if not value or "/" in value or len(value) > 200:
         raise DomainError(400, "Invalid id")
     return value
 
 
-def _get(session: Session, model, record_id: str, label: str):
+def _get(session: Session, model: type[_Model], record_id: str, label: str) -> _Model:
     record = session.get(model, record_id)
     if record is None:
         raise DomainError(404, "%s not found" % label)
     return record
 
 
-def _name_owner(session: Session, name: str):
+def name_owner(session: Session, name: str):
     """The id of the company that already has this name (the column compares ignoring
     case)."""
     return session.scalar(select(Company.id).where(Company.name == name))
@@ -67,14 +72,14 @@ def _name_owner(session: Session, name: str):
 def find_company(session: Session, name: str):
     """The company with this name (ignoring case), or whose id is its slug, like the
     front end finds it."""
-    owner = _name_owner(session, name.strip()) or slugify(name)
+    owner = name_owner(session, name.strip()) or slugify(name)
     return session.get(Company, owner) if owner else None
 
 
 # ---------- Companies ----------
 
 
-def _involving(company_id):
+def _involving(company_id: str) -> ColumnElement[bool]:
     """The events a company is in: its own, and those of the clients that came through
     it."""
     return or_(Event.company_id == company_id, Event.via_company_id == company_id)
@@ -85,7 +90,7 @@ def _involving(company_id):
 GHOSTED = "ghosted"
 
 
-def company_closed_by(events) -> Optional[str]:
+def company_closed_by(events: Sequence[Any]) -> Optional[str]:
     """How the process of a company was closed, or None while it is open. The latest
     event is the one on the latest day; a closing event wins a tie on the day whatever
     its time, and among the rest the later time wins. When the latest event closes the
@@ -101,18 +106,18 @@ def company_closed_by(events) -> Optional[str]:
     return GHOSTED if latest.type == EventType.archive.value else latest.type
 
 
-def company_status(events) -> CompanyStatus:
+def company_status(events: Sequence[Any]) -> CompanyStatus:
     """Archived when the latest event closes the process, active otherwise (and with no
     events)."""
     return CompanyStatus.archived if company_closed_by(events) else CompanyStatus.active
 
 
-def list_companies(session: Session, company_type: str = None) -> list[Company]:
+def list_companies(session: Session, company_type: str | None = None) -> list[Company]:
     query = select(Company).order_by(Company.name)
     if company_type is not None:
         query = query.where(Company.company_type == company_type)
     companies = list(session.scalars(query))
-    events: dict[str, list] = {}
+    events: dict[str, list[Any]] = {}
     for event in session.execute(
         select(
             Event.company_id, Event.via_company_id, Event.date, Event.time, Event.type
@@ -134,7 +139,7 @@ def get_company(session: Session, company_id: str) -> Company:
     return company
 
 
-def _set_recruiters(session: Session, company: Company, urls: list[str]):
+def set_recruiters(session: Session, company: Company, urls: list[str]):
     company.recruiters.clear()
     # the old rows go first, or the new ones would clash on (company, position)
     session.flush()
@@ -143,7 +148,12 @@ def _set_recruiters(session: Session, company: Company, urls: list[str]):
     )
 
 
-def _check_via(session: Session, company_type: str, via_company_id, own_id=None):
+def check_via(
+    session: Session,
+    company_type: str,
+    via_company_id: str | None,
+    own_id: str | None = None,
+) -> None:
     """Only a client has a via, and it is an agency (not the company itself)."""
     if via_company_id is None:
         return
@@ -159,7 +169,7 @@ def _check_via(session: Session, company_type: str, via_company_id, own_id=None)
         raise DomainError(422, 'viaCompanyId "%s" is not an agency' % via_company_id)
 
 
-def _fields(data: CompanyIn) -> dict:
+def company_fields(data: CompanyIn) -> dict[str, Any]:
     fields = data.model_dump(exclude={"recruiters"})
     fields["company_type"] = (
         fields["company_type"].value
@@ -170,17 +180,17 @@ def _fields(data: CompanyIn) -> dict:
 
 
 def create_company(session: Session, data: CompanyIn) -> Company:
-    if _name_owner(session, data.name):
+    if name_owner(session, data.name):
         raise DomainError(409, 'A company named "%s" already exists' % data.name)
     slug = slugify(data.name)
     if not slug:
         raise DomainError(422, "The name needs at least one letter or digit")
-    fields = _fields(data)
-    _check_via(session, fields["company_type"], fields["via_company_id"])
+    fields = company_fields(data)
+    check_via(session, fields["company_type"], fields["via_company_id"])
     company = Company(id=_unique_id(session, Company, slug), **fields)
     session.add(company)
     session.flush()
-    _set_recruiters(session, company, data.recruiters)
+    set_recruiters(session, company, data.recruiters)
     session.commit()
     return get_company(session, company.id)
 
@@ -237,7 +247,7 @@ def update_company(session: Session, company_id: str, patch: CompanyPatch) -> Co
     for key in ("name", "notes", "company_type"):  # these columns can't be NULL
         if key in changes and changes[key] is None:
             raise DomainError(422, '"%s" cannot be empty' % key)
-    owner = _name_owner(session, changes["name"]) if "name" in changes else None
+    owner = name_owner(session, changes["name"]) if "name" in changes else None
     if owner and owner != company_id:
         raise DomainError(
             409, 'Another company is already named "%s"' % changes["name"]
@@ -255,7 +265,7 @@ def update_company(session: Session, company_id: str, patch: CompanyPatch) -> Co
         _still_a_client_through_an_agency(session, company_id)
     if new_type == CompanyType.agency.value and "via_company_id" not in changes:
         changes["via_company_id"] = None  # an agency has none: becoming one drops it
-    _check_via(
+    check_via(
         session,
         new_type,
         changes.get("via_company_id", company.via_company_id),
@@ -264,7 +274,7 @@ def update_company(session: Session, company_id: str, patch: CompanyPatch) -> Co
     for key, value in changes.items():
         setattr(company, key, value)
     if recruiters is not None:
-        _set_recruiters(session, company, recruiters)
+        set_recruiters(session, company, recruiters)
     session.commit()
     return get_company(session, company_id)
 
@@ -272,11 +282,11 @@ def update_company(session: Session, company_id: str, patch: CompanyPatch) -> Co
 def replace_company(session: Session, company_id: str, data: CompanyIn) -> Company:
     """PUT: the record becomes exactly what was sent (and is created if it didn't
     exist)."""
-    _check_id(company_id)
-    owner = _name_owner(session, data.name)
+    check_id(company_id)
+    owner = name_owner(session, data.name)
     if owner and owner != company_id:
         raise DomainError(409, 'Another company is already named "%s"' % data.name)
-    fields = _fields(data)
+    fields = company_fields(data)
     company = session.get(Company, company_id)
     if (
         company is not None
@@ -290,14 +300,14 @@ def replace_company(session: Session, company_id: str, data: CompanyIn) -> Compa
         and fields["company_type"] == CompanyType.agency.value
     ):
         _still_a_client_through_an_agency(session, company_id)
-    _check_via(session, fields["company_type"], fields["via_company_id"], company_id)
+    check_via(session, fields["company_type"], fields["via_company_id"], company_id)
     if company is None:
         company = Company(id=company_id)
         session.add(company)
     for key, value in fields.items():
         setattr(company, key, value)
     session.flush()
-    _set_recruiters(session, company, data.recruiters)
+    set_recruiters(session, company, data.recruiters)
     session.commit()
     return get_company(session, company_id)
 
@@ -321,7 +331,11 @@ def delete_company(session: Session, company_id: str):
 
 
 def list_events(
-    session: Session, *, jd_url=None, company_id=None, event=None
+    session: Session,
+    *,
+    jd_url: str | None = None,
+    company_id: str | None = None,
+    event: str | None = None,
 ) -> list[Event]:
     query = select(Event)
     for column, value in ((Event.jd_url, jd_url), (Event.type, event)):
@@ -342,7 +356,9 @@ def get_event(session: Session, event_id: str) -> Event:
     return _get(session, Event, event_id, "Event")
 
 
-def _check_event_companies(session: Session, company_id, via_company_id):
+def _check_event_companies(
+    session: Session, company_id: str | None, via_company_id: str | None
+) -> None:
     """What an event points to exists; a via is an agency, and only a client's event has
     one."""
     company = None
@@ -368,11 +384,11 @@ def _check_event_companies(session: Session, company_id, via_company_id):
             )
 
 
-def _event_columns(fields: dict) -> dict:
+def _event_columns(fields: dict[str, Any]) -> dict[str, Any]:
     """API field names -> columns. What the event points to is checked by the caller,
     with the values the event ends up with: a PATCH sends only what changes, so its
     fields alone are not the pair to check."""
-    columns = {}
+    columns: dict[str, Any] = {}
     for key, value in fields.items():
         columns["type" if key == "event" else key] = (
             value.value if hasattr(value, "value") else value
@@ -380,7 +396,7 @@ def _event_columns(fields: dict) -> dict:
     return columns
 
 
-def _checked_event_columns(session: Session, data: EventIn) -> dict:
+def checked_event_columns(session: Session, data: EventIn) -> dict[str, Any]:
     """The columns of a whole event (a create or a replace), with what it points to
     checked."""
     columns = _event_columns(data.model_dump())
@@ -390,7 +406,7 @@ def _checked_event_columns(session: Session, data: EventIn) -> dict:
     return columns
 
 
-def _insert_event(session: Session, event_id: str, columns: dict) -> Event:
+def _insert_event(session: Session, event_id: str, columns: dict[str, Any]) -> Event:
     event = Event(id=event_id, **columns)
     session.add(event)
     session.flush()
@@ -399,13 +415,13 @@ def _insert_event(session: Session, event_id: str, columns: dict) -> Event:
 
 def create_event(session: Session, data: EventIn) -> Event:
     event = _insert_event(
-        session, uuid.uuid4().hex[:20], _checked_event_columns(session, data)
+        session, uuid.uuid4().hex[:20], checked_event_columns(session, data)
     )
     session.commit()
     return event
 
 
-def _check_passive_message(event_type, company_id):
+def _check_passive_message(event_type: str | None, company_id: str | None) -> None:
     if event_type == EventType.passive_message.value and not company_id:
         raise DomainError(
             422,
@@ -444,8 +460,8 @@ def update_event(session: Session, event_id: str, patch: EventPatch) -> Event:
 
 
 def replace_event(session: Session, event_id: str, data: EventIn) -> Event:
-    _check_id(event_id)
-    columns = _checked_event_columns(session, data)
+    check_id(event_id)
+    columns = checked_event_columns(session, data)
     event = session.get(Event, event_id)
     if event is None:
         event = _insert_event(session, event_id, columns)

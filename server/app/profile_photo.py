@@ -8,7 +8,7 @@ another type replaces the old one.
 import datetime
 import os
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 MAX_PHOTO_BYTES = 1 * 1024 * 1024
 
@@ -38,7 +38,7 @@ def media_type(path: Path) -> str:
     return _MEDIA.get(path.suffix, "application/octet-stream")
 
 
-def photo_info(profile_dir: Path) -> Optional[dict]:
+def photo_info(profile_dir: Path) -> Optional[dict[str, Any]]:
     path = photo_path(profile_dir)
     if path is None:
         return None
@@ -52,7 +52,7 @@ def photo_info(profile_dir: Path) -> Optional[dict]:
     }
 
 
-def save_photo(profile_dir: Path, data: bytes) -> dict:
+def save_photo(profile_dir: Path, data: bytes) -> dict[str, Any]:
     """Replaces the photo. Raises ValueError with a sentence to show when it is empty,
     too big or not an image."""
     if not data:
@@ -74,7 +74,9 @@ def save_photo(profile_dir: Path, data: bytes) -> dict:
         other = profile_dir / name
         if other != target and other.is_file():
             other.unlink()
-    return photo_info(profile_dir)
+    info = photo_info(profile_dir)
+    assert info is not None
+    return info
 
 
 def remove_photo(profile_dir: Path) -> bool:

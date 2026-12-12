@@ -9,6 +9,7 @@ at /docs.
 
 import asyncio
 import re
+from collections.abc import AsyncGenerator, Iterable
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError
 from starlette.datastructures import Headers, MutableHeaders
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from . import crud, google_calendar, mailer, profile_photo, snapshot
 from .database import DEFAULT_DB_PATH, ROOT, create_schema, make_engine, session_factory
@@ -54,13 +56,14 @@ def _hostname(host_header: str) -> str:
 class LocalOnly:
     """Pure ASGI middleware: host and origin checks, and nothing is ever cached."""
 
-    def __init__(self, app, allowed_hosts):
+    def __init__(self, app: ASGIApp, allowed_hosts: Iterable[str]) -> None:
         self.app = app
         self.allowed_hosts = tuple(allowed_hosts)
 
-    async def __call__(self, scope, receive, send):
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
-            return await self.app(scope, receive, send)
+            await self.app(scope, receive, send)
+            return
         headers = Headers(scope=scope)
         host_header = headers.get("host", "")
         refusal = None
@@ -71,11 +74,12 @@ class LocalOnly:
         ) not in (None, "http://%s" % host_header):
             refusal = "Cross-site request refused"
         if refusal:
-            return await JSONResponse({"detail": refusal}, status_code=403)(
+            await JSONResponse({"detail": refusal}, status_code=403)(
                 scope, receive, send
             )
+            return
 
-        async def send_no_store(message):
+        async def send_no_store(message: Message) -> None:
             if message["type"] == "http.response.start":
                 MutableHeaders(scope=message).setdefault("Cache-Control", "no-store")
             await send(message)
@@ -84,12 +88,15 @@ class LocalOnly:
 
 
 def create_app(
-    db_path=None, allowed_hosts=LOCAL_HOSTS, env_path=None, profile_dir=None
+    db_path: str | Path | None = None,
+    allowed_hosts: Iterable[str] = LOCAL_HOSTS,
+    env_path: str | Path | None = None,
+    profile_dir: str | Path | None = None,
 ) -> FastAPI:
     db_path = Path(db_path) if db_path else DEFAULT_DB_PATH
 
     @asynccontextmanager
-    async def lifespan(app: FastAPI):
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         create_schema(
             db_path
         )  # the tables, at the latest version: nobody has to remember to run anything

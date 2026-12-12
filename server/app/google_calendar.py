@@ -12,7 +12,7 @@ import html
 import re
 import ssl
 from dataclasses import dataclass
-from typing import Optional
+from typing import Any, Optional
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlparse
 from urllib.request import Request, urlopen
@@ -110,7 +110,9 @@ def _unescape(value: str) -> str:
     )
 
 
-def _start(value: str, params: dict, tz) -> Optional[dt.datetime]:
+def _start(
+    value: str, params: dict[str, Any], tz: dt.tzinfo | None
+) -> Optional[dt.datetime]:
     """The start in the local time zone, or None for an all-day event."""
     if params.get("VALUE") == "DATE" or len(value) == 8:
         return None
@@ -129,17 +131,22 @@ def _start(value: str, params: dict, tz) -> Optional[dt.datetime]:
     return aware.astimezone(tz) if tz else aware.astimezone()
 
 
-def parse_ics(text: str, tz=None) -> list[CalendarEvent]:
+def _first(fields: dict[str, tuple[str, dict[str, Any]]], name: str) -> str:
+    return fields[name][0] if name in fields else ""
+
+
+def parse_ics(text: str, tz: dt.tzinfo | None = None) -> list[CalendarEvent]:
     """Every VEVENT of the calendar. `tz` is the time zone to read times in (the
     computer's own by default)."""
-    lines = []
+    lines: list[str] = []
     for raw in re.split(r"\r\n|\n|\r", text):
         if raw[:1] in (" ", "\t") and lines:
             lines[-1] += raw[1:]  # a long line continues on the next one
         else:
             lines.append(raw)
 
-    events, current = [], None
+    events: list[CalendarEvent] = []
+    current: dict[str, tuple[str, dict[str, Any]]] | None = None
     for line in lines:
         if line == "BEGIN:VEVENT":
             current = {}
@@ -157,11 +164,10 @@ def parse_ics(text: str, tz=None) -> list[CalendarEvent]:
                 events.append(
                     CalendarEvent(
                         key=uid,
-                        summary=_unescape(current.get("SUMMARY", ("", {}))[0]).strip(),
-                        description=_unescape(current.get("DESCRIPTION", ("", {}))[0]),
+                        summary=_unescape(_first(current, "SUMMARY")).strip(),
+                        description=_unescape(_first(current, "DESCRIPTION")),
                         start=start,
-                        cancelled=current.get("STATUS", ("", {}))[0].upper()
-                        == "CANCELLED",
+                        cancelled=_first(current, "STATUS").upper() == "CANCELLED",
                         recurrence=current["RRULE"][0] if "RRULE" in current else None,
                     )
                 )
@@ -259,7 +265,7 @@ def _repeats_in(event: CalendarEvent, first: dt.date, last: dt.date) -> bool:
     return not (until and dt.datetime.strptime(until.group(1), "%Y%m%d").date() < first)
 
 
-def _suggest_company(session: Session, line: Optional[str]) -> dict:
+def _suggest_company(session: Session, line: Optional[str]) -> dict[str, Any]:
     """The company to offer for a "Company:" line, as {company, companyType, via}
     (names). One the app has is used as it is (a client brings the agency it came
     through); one it doesn't is offered as a new agency, which the person can change."""
@@ -279,8 +285,12 @@ def _suggest_company(session: Session, line: Optional[str]) -> dict:
 
 
 def plan_range(
-    session: Session, ics_text: str, first: dt.date, last: dt.date, tz=None
-) -> dict:
+    session: Session,
+    ics_text: str,
+    first: dt.date,
+    last: dt.date,
+    tz: dt.tzinfo | None = None,
+) -> dict[str, Any]:
     """What a sync between `first` and `last` (both included) would do, without doing
     it.
     `events` are the ones to add (`action` "new") or to move because their day or time
@@ -290,7 +300,7 @@ def plan_range(
     the company to offer for it (`company`, `companyType`, `via`), taken from a
     "Company:" line of the description.
     """
-    plan = {"events": [], "unchanged": 0, "recurringSkipped": 0}
+    plan: dict[str, Any] = {"events": [], "unchanged": 0, "recurringSkipped": 0}
     for event in parse_ics(ics_text, tz):
         if event.cancelled or event.start is None:
             continue
@@ -384,7 +394,7 @@ def _resolve_company(
             session,
             CompanyIn(
                 name=choice.company,
-                company_type=company_type,
+                company_type=CompanyType(company_type),
                 via_company_id=via.id if via else None,
             ),
         )
@@ -411,9 +421,9 @@ def apply_range(
     ics_text: str,
     first: dt.date,
     last: dt.date,
-    chosen: dict,
-    tz=None,
-) -> dict:
+    chosen: dict[str, Any],
+    tz: dt.tzinfo | None = None,
+) -> dict[str, Any]:
     """Does what `plan_range` says, for the events whose key is in `chosen` ({key:
     Choice}) only.
     A new event is logged with the type and the company chosen for it, the invitation's
@@ -432,13 +442,14 @@ def apply_range(
         choice = chosen[item["key"]]
         if item["action"] == "new" and not choice.company:
             raise crud.DomainError(422, 'Pick a company for "%s"' % item["summary"])
-    result = {"created": 0, "updated": 0}
+    result: dict[str, int] = {"created": 0, "updated": 0}
     for item in items:
         choice = chosen[item["key"]]
         if item["action"] == "moved":
             known = session.scalar(
                 select(Event).where(Event.calendar_event_id == item["key"])
             )
+            assert known is not None
             known.date, known.time = item["date"], item["time"]
             session.commit()
             result["updated"] += 1
