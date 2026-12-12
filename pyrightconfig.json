@@ -1,0 +1,7 @@
+{
+  "typeCheckingMode": "strict",
+  "venvPath": ".",
+  "venv": ".venv",
+  "extraPaths": ["server"],
+  "exclude": [".venv", "**/__pycache__", "demo/dist"]
+}
