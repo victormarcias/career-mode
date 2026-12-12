@@ -17,13 +17,13 @@ def js_list(name):
     return re.findall(r"'([a-z_]+)'", body)
 
 
-def test_selectable_event_types_match_the_server():
+def test_selectable_event_types_match_the_server() -> None:
     # `pending` is a queued link, created by the "Apply to job" form, never picked by
     # hand
     assert js_list("EVENT_TYPES") == [t for t in EVENT_TYPES if t != "pending"]
 
 
-def test_every_type_has_an_emoji_and_colors():
+def test_every_type_has_an_emoji_and_colors() -> None:
     for table in ("EVENT_EMOJIS", "EVENT_COLORS"):
         body = re.search(r"%s\s*=\s*\{(.*?)\n\}" % table, EVENTS_JS, re.S).group(1)
         assert set(re.findall(r"^\s{2}([a-z_]+):", body, re.M)) == set(EVENT_TYPES), (
@@ -31,7 +31,7 @@ def test_every_type_has_an_emoji_and_colors():
         )
 
 
-def test_every_type_has_a_label_in_both_languages():
+def test_every_type_has_a_label_in_both_languages() -> None:
     for language in ("en", "es"):
         texts = json.loads(
             (LOCALES / ("%s.json" % language)).read_text(encoding="utf-8")
@@ -41,5 +41,5 @@ def test_every_type_has_a_label_in_both_languages():
         } == {"events.%s" % t for t in EVENT_TYPES}, language
 
 
-def test_closing_events_match_the_server():
+def test_closing_events_match_the_server() -> None:
     assert js_list("CLOSING_EVENTS") == [e.value for e in CLOSING_EVENTS]

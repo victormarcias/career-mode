@@ -12,6 +12,7 @@ compare and it is skipped.
 import re
 import subprocess
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -20,7 +21,7 @@ PROFILE = ROOT / "profile" / "profile.md"
 EXAMPLE = ROOT / "profile" / "profile.example.md"
 
 
-def personal_values(text: str) -> set:
+def personal_values(text: str) -> set[Any]:
     """What would identify the person: emails, phone numbers, social handles, name,
     birthdate."""
     values = set(re.findall(r"[\w.+-]+@[\w-]+\.[\w.-]+", text))
@@ -83,7 +84,7 @@ def real_profile():
     return PROFILE.read_text()
 
 
-def test_the_values_of_a_profile_are_found_by_the_check():
+def test_the_values_of_a_profile_are_found_by_the_check() -> None:
     text = (
         "- **Full name:** Jane Doe\n- Email: jane.doe@example.org\n- Phone: +1 555 "
         "010 0100\n- Born 02/03/1990\nlinkedin.com/in/jane-doe"
@@ -99,7 +100,7 @@ def test_the_values_of_a_profile_are_found_by_the_check():
     } <= found
 
 
-def test_only_the_address_of_this_repository_is_let_through():
+def test_only_the_address_of_this_repository_is_let_through() -> None:
     own = "https://github.com/jane-doe/career-mode"
     text = "see %s/releases/tag/0.1 and %s/compare/a...b" % (own, own.upper())
     assert "github.com/jane-doe" not in without_own_repository(text, own).lower()
@@ -113,7 +114,7 @@ def test_only_the_address_of_this_repository_is_let_through():
     assert without_own_repository(text, "") == text
 
 
-def test_no_tracked_file_holds_the_users_personal_data():
+def test_no_tracked_file_holds_the_users_personal_data() -> None:
     values = personal_values(real_profile()) - personal_values(EXAMPLE.read_text())
     assert values, "the profile has no contact details to look for"
     own = own_repository_url()

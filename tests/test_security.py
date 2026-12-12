@@ -1,8 +1,10 @@
 """What the server will and won't hand out, and to whom."""
 
 import socket
+from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
 SERVED = [
     "/",
@@ -44,17 +46,19 @@ NOT_SERVED = [
 
 
 @pytest.mark.parametrize("path", SERVED)
-def test_the_apps_own_files_are_served(client, path):
+def test_the_apps_own_files_are_served(client: TestClient, path) -> None:
     assert client.get(path).status_code == 200
 
 
 @pytest.mark.parametrize("path", NOT_SERVED)
-def test_nothing_else_is_served(client, path):
+def test_nothing_else_is_served(client: TestClient, path) -> None:
     assert client.get(path).status_code in (404, 400)
 
 
 @pytest.mark.parametrize("path", NOT_SERVED)
-def test_nothing_else_is_served_even_with_the_raw_path_untouched(live_server, path):
+def test_nothing_else_is_served_even_with_the_raw_path_untouched(
+    live_server: tuple[int, Path], path
+) -> None:
     """The test client tidies "../" before sending; a browser-less socket doesn't."""
     port, _ = live_server
     with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
@@ -70,14 +74,16 @@ def test_nothing_else_is_served_even_with_the_raw_path_untouched(live_server, pa
     assert b"GEMINI" not in reply and b"SQLite format" not in reply
 
 
-def test_static_files_have_the_right_type_and_are_never_cached(client):
+def test_static_files_have_the_right_type_and_are_never_cached(
+    client: TestClient,
+) -> None:
     r = client.get("/js/main.js")
     assert "javascript" in r.headers["content-type"]
     assert r.headers["cache-control"] == "no-store"
     assert client.get("/api/events").headers["cache-control"] == "no-store"
 
 
-def test_a_foreign_host_name_is_refused(client):  # DNS rebinding
+def test_a_foreign_host_name_is_refused(client: TestClient) -> None:  # DNS rebinding
     assert (
         client.get("/api/events", headers={"Host": "evil.example"}).status_code == 403
     )
@@ -94,7 +100,7 @@ def test_a_foreign_host_name_is_refused(client):  # DNS rebinding
     )
 
 
-def test_writes_from_another_site_are_refused(client):
+def test_writes_from_another_site_are_refused(client: TestClient) -> None:
     body = {"name": "Hacked", "companyType": "agency"}
     assert (
         client.post(
@@ -116,7 +122,7 @@ def test_writes_from_another_site_are_refused(client):
     )  # reading is the browser's own job to block
 
 
-def test_a_write_must_be_json(client):
+def test_a_write_must_be_json(client: TestClient) -> None:
     assert (
         client.post(
             "/api/companies",
@@ -143,14 +149,14 @@ def test_a_write_must_be_json(client):
     )
 
 
-def test_unknown_routes_and_methods(client):
+def test_unknown_routes_and_methods(client: TestClient) -> None:
     assert client.get("/api/nothing").status_code == 404
     assert client.post("/api/events/some-id", json={}).status_code == 405
     assert client.delete("/api/events").status_code == 405
     assert client.post("/index.html", json={}).status_code == 405
 
 
-def make_client(tmp_path, profile=None):
+def make_client(tmp_path: Path, profile=None):
     from app.main import LOCAL_HOSTS, create_app
     from fastapi.testclient import TestClient
 
@@ -172,7 +178,9 @@ def write(folder, **files):
 
 
 @pytest.mark.parametrize("stem", ["outreach", "profile"])
-def test_the_profile_and_the_messages_are_the_users_own_file(tmp_path, stem):
+def test_the_profile_and_the_messages_are_the_users_own_file(
+    tmp_path: Path, stem
+) -> None:
     folder = write(
         tmp_path / "profile",
         **{"%s.md" % stem: "MINE", "%s.example.md" % stem: "EXAMPLE"},
@@ -188,14 +196,18 @@ def test_the_profile_and_the_messages_are_the_users_own_file(tmp_path, stem):
 
 
 @pytest.mark.parametrize("stem", ["outreach", "profile"])
-def test_until_there_is_one_the_example_is_served_and_says_so(tmp_path, stem):
+def test_until_there_is_one_the_example_is_served_and_says_so(
+    tmp_path: Path, stem
+) -> None:
     folder = write(tmp_path / "profile", **{"%s.example.md" % stem: "EXAMPLE"})
     with make_client(tmp_path, folder) as client:
         r = client.get("/%s.md" % stem)
         assert (r.text, r.headers["x-profile-example"]) == ("EXAMPLE", "true")
 
 
-def test_an_untouched_copy_of_the_example_still_counts_as_the_example(tmp_path):
+def test_an_untouched_copy_of_the_example_still_counts_as_the_example(
+    tmp_path: Path,
+) -> None:
     folder = write(
         tmp_path / "profile", **{"profile.md": "SAME", "profile.example.md": "SAME"}
     )
@@ -206,7 +218,7 @@ def test_an_untouched_copy_of_the_example_still_counts_as_the_example(tmp_path):
         assert client.get("/profile.md").headers["x-profile-example"] == "false"
 
 
-def test_with_neither_there_is_nothing_to_serve(tmp_path):
+def test_with_neither_there_is_nothing_to_serve(tmp_path: Path) -> None:
     with make_client(tmp_path, tmp_path / "nothing-here") as client:
         assert (
             client.get("/profile.md").status_code == 404
@@ -214,7 +226,9 @@ def test_with_neither_there_is_nothing_to_serve(tmp_path):
         )
 
 
-def test_only_those_two_files_and_the_photo_leave_the_profile_folder(tmp_path):
+def test_only_those_two_files_and_the_photo_leave_the_profile_folder(
+    tmp_path: Path,
+) -> None:
     folder = write(
         tmp_path / "profile",
         **{"profile.md": "P", "outreach.md": "O", "notes.md": "SECRET"},
@@ -236,12 +250,12 @@ def test_only_those_two_files_and_the_photo_leave_the_profile_folder(tmp_path):
         assert photo.status_code == 200 and photo.headers["content-type"] == "image/png"
 
 
-def test_without_a_photo_there_is_no_photo_route(tmp_path):
+def test_without_a_photo_there_is_no_photo_route(tmp_path: Path) -> None:
     with make_client(tmp_path, write(tmp_path / "profile")) as client:
         assert client.get("/profile-files/photo").status_code == 404
 
 
-def test_the_examples_are_a_complete_invented_person():
+def test_the_examples_are_a_complete_invented_person() -> None:
     """profile/*.example.md ship with the repo: they hold the pieces the skills need
     (and, by design, only invented data)."""
     from pathlib import Path

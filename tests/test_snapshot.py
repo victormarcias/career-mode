@@ -1,12 +1,16 @@
 """Export, import, and loading the older backups."""
 
+from pathlib import Path
+
 import pytest
 from app import snapshot
 from app.database import create_schema, make_engine, session_factory
+from conftest import MakeEvent, MakeKind
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture
-def session(tmp_path):
+def session(tmp_path: Path):
     path = tmp_path / "snap.db"
     create_schema(path)
     engine = make_engine(path)
@@ -16,8 +20,12 @@ def session(tmp_path):
 
 
 def test_export_then_import_into_an_empty_database_gives_the_same_data(
-    client, make_agency, make_client, make_event, session
-):
+    client: TestClient,
+    make_agency: MakeKind,
+    make_client: MakeKind,
+    make_event: MakeEvent,
+    session,
+) -> None:
     make_agency("Acme", recruiters=["https://x"])
     make_client("Big", viaCompanyId="acme")
     # Each event on its own day: on the same day the order falls back to `created_at`,
@@ -42,7 +50,7 @@ def test_export_then_import_into_an_empty_database_gives_the_same_data(
     assert snapshot.export_snapshot(session) == exported
 
 
-def test_import_cuts_dangling_references_and_skips_what_it_cannot_load(session):
+def test_import_cuts_dangling_references_and_skips_what_it_cannot_load(session) -> None:
     data = {
         "companies": [
             {"id": "a", "name": "A", "companyType": "agency", "recruiters": None},
@@ -73,7 +81,7 @@ def test_import_cuts_dangling_references_and_skips_what_it_cannot_load(session):
     assert [c["viaCompanyId"] for c in exported["companies"]] == [None, None]
 
 
-def test_importing_twice_skips_what_is_already_there(session):
+def test_importing_twice_skips_what_is_already_there(session) -> None:
     data = {
         "companies": [{"id": "a", "name": "A", "companyType": "agency"}],
         "events": [{"id": "e", "date": "2026-10-01", "event": "note"}],
@@ -84,8 +92,12 @@ def test_importing_twice_skips_what_is_already_there(session):
 
 
 def test_csv_export_is_two_files_and_loads_back_the_same_data(
-    client, make_agency, make_client, make_event, session
-):
+    client: TestClient,
+    make_agency: MakeKind,
+    make_client: MakeKind,
+    make_event: MakeEvent,
+    session,
+) -> None:
     make_agency(
         "Acme", recruiters=["https://x/1", "https://x/2"], applicationLink="a@b.co"
     )
@@ -122,7 +134,7 @@ def test_csv_export_is_two_files_and_loads_back_the_same_data(
     assert snapshot.export_snapshot(session) == exported
 
 
-def test_csv_import_tolerates_excel_bom_and_crlf_and_reports_bad_rows():
+def test_csv_import_tolerates_excel_bom_and_crlf_and_reports_bad_rows() -> None:
     companies = (
         "\ufeffcompany_type,id,name\r\nagency,a,A\r\nclient,c,C\r\nvendor,v,V\r\n"
     )
@@ -133,7 +145,7 @@ def test_csv_import_tolerates_excel_bom_and_crlf_and_reports_bad_rows():
         snapshot.parse_csv("nothing,useful\n1,2\n")
 
 
-def test_a_companies_file_without_company_type_is_refused_once_not_row_by_row():
+def test_a_companies_file_without_company_type_is_refused_once_not_row_by_row() -> None:
     # the column an older export called it
     old = "kind,id,name\nagency,acme,Acme\nclient,beta,Beta\n"
     with pytest.raises(ValueError, match="company_type"):

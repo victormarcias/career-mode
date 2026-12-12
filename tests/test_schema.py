@@ -1,11 +1,16 @@
 """The rules the database itself enforces, whatever program writes to it."""
 
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
 import pytest
+from sqlalchemy import CursorResult
 from sqlalchemy.exc import IntegrityError
 
 
 @pytest.fixture(autouse=True)
-def base_rows(sql):
+def base_rows(sql: Callable[..., CursorResult[Any]]):
     sql(
         (
             "INSERT INTO companies (id, name, company_type) VALUES ('acme', "
@@ -20,7 +25,7 @@ def base_rows(sql):
     )
 
 
-def event(sql, **cols):
+def event(sql: Callable[..., CursorResult[Any]], **cols):
     cols = {"id": "e1", "date": "2026-10-08", "type": "note", **cols}
     sql(
         "INSERT INTO events (%s) VALUES (%s)"
@@ -29,7 +34,9 @@ def event(sql, **cols):
     )
 
 
-def test_company_names_are_unique_ignoring_case_whatever_the_type(sql):
+def test_company_names_are_unique_ignoring_case_whatever_the_type(
+    sql: Callable[..., CursorResult[Any]],
+) -> None:
     with pytest.raises(IntegrityError):
         sql(
             (
@@ -46,7 +53,7 @@ def test_company_names_are_unique_ignoring_case_whatever_the_type(sql):
         )  # an agency's name, as a client
 
 
-def test_blank_names_are_refused(sql):
+def test_blank_names_are_refused(sql: Callable[..., CursorResult[Any]]) -> None:
     with pytest.raises(IntegrityError):
         sql(
             (
@@ -56,7 +63,9 @@ def test_blank_names_are_refused(sql):
         )
 
 
-def test_a_company_is_an_agency_or_a_client(sql):
+def test_a_company_is_an_agency_or_a_client(
+    sql: Callable[..., CursorResult[Any]],
+) -> None:
     with pytest.raises(IntegrityError):
         sql(
             (
@@ -68,7 +77,7 @@ def test_a_company_is_an_agency_or_a_client(sql):
         sql("INSERT INTO companies (id, name, company_type) VALUES ('y', 'Y', NULL)")
 
 
-def test_only_a_client_has_a_via(sql):
+def test_only_a_client_has_a_via(sql: Callable[..., CursorResult[Any]]) -> None:
     with pytest.raises(IntegrityError):
         sql(
             (
@@ -80,7 +89,9 @@ def test_only_a_client_has_a_via(sql):
         sql("UPDATE companies SET via_company_id = 'acme' WHERE id = 'acme'")
 
 
-def test_an_event_must_point_to_real_companies(sql):
+def test_an_event_must_point_to_real_companies(
+    sql: Callable[..., CursorResult[Any]],
+) -> None:
     with pytest.raises(IntegrityError):
         event(sql, company_id="ghost")
     with pytest.raises(IntegrityError):
@@ -88,7 +99,7 @@ def test_an_event_must_point_to_real_companies(sql):
     event(sql, company_id="big", via_company_id="acme")
 
 
-def test_a_via_needs_a_company(sql):
+def test_a_via_needs_a_company(sql: Callable[..., CursorResult[Any]]) -> None:
     with pytest.raises(IntegrityError):
         event(sql, via_company_id="acme")
 
@@ -103,16 +114,20 @@ def test_a_via_needs_a_company(sql):
         {"type": "agency"},
     ],
 )
-def test_event_types_dates_times_and_apply_types_are_checked(sql, bad):
+def test_event_types_dates_times_and_apply_types_are_checked(
+    sql: Callable[..., CursorResult[Any]], bad
+) -> None:
     with pytest.raises(IntegrityError):
         event(sql, **bad)
 
 
-def test_valid_values_are_accepted(sql):
+def test_valid_values_are_accepted(sql: Callable[..., CursorResult[Any]]) -> None:
     event(sql, time="09:30", apply_type="web_form")
 
 
-def test_a_passive_message_needs_a_company(sql):
+def test_a_passive_message_needs_a_company(
+    sql: Callable[..., CursorResult[Any]],
+) -> None:
     with pytest.raises(IntegrityError):
         event(sql, type="passive_message")
     event(
@@ -121,7 +136,9 @@ def test_a_passive_message_needs_a_company(sql):
     event(sql, id="e2", type="passive_message", company_id="acme")
 
 
-def test_a_company_with_events_cannot_be_deleted(sql):
+def test_a_company_with_events_cannot_be_deleted(
+    sql: Callable[..., CursorResult[Any]],
+) -> None:
     event(sql, company_id="big", via_company_id="acme")
     with pytest.raises(IntegrityError):
         sql(
@@ -131,7 +148,9 @@ def test_a_company_with_events_cannot_be_deleted(sql):
         sql("DELETE FROM companies WHERE id = 'big'")
 
 
-def test_deleting_an_agency_without_events_frees_its_clients_and_recruiters(sql):
+def test_deleting_an_agency_without_events_frees_its_clients_and_recruiters(
+    sql: Callable[..., CursorResult[Any]],
+) -> None:
     sql(
         "INSERT INTO company_recruiters VALUES ('acme', 0, 'https://linkedin.com/in/x')"
     )
@@ -140,7 +159,7 @@ def test_deleting_an_agency_without_events_frees_its_clients_and_recruiters(sql)
     assert sql("SELECT COUNT(*) FROM company_recruiters").scalar() == 0
 
 
-def test_changing_an_id_follows_through(sql):
+def test_changing_an_id_follows_through(sql: Callable[..., CursorResult[Any]]) -> None:
     event(sql, company_id="big", via_company_id="acme")
     sql("UPDATE companies SET id = 'acme-inc' WHERE id = 'acme'")
     assert sql("SELECT via_company_id FROM events").scalar() == "acme-inc"
@@ -150,7 +169,9 @@ def test_changing_an_id_follows_through(sql):
     )
 
 
-def test_calendar_event_id_is_unique_when_set(sql):
+def test_calendar_event_id_is_unique_when_set(
+    sql: Callable[..., CursorResult[Any]],
+) -> None:
     event(sql, id="a", calendar_event_id="g1")
     event(sql, id="b")
     event(sql, id="c")  # several NULLs are fine
@@ -158,7 +179,9 @@ def test_calendar_event_id_is_unique_when_set(sql):
         event(sql, id="d", calendar_event_id="g1")
 
 
-def test_a_database_made_with_an_older_schema_is_refused_with_a_way_out(sql, db_path):
+def test_a_database_made_with_an_older_schema_is_refused_with_a_way_out(
+    sql: Callable[..., CursorResult[Any]], db_path: Path
+) -> None:
     from app.database import create_schema
 
     create_schema(

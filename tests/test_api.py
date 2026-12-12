@@ -1,13 +1,15 @@
 """The JSON API: companies (agencies and clients) and events, through the real app
 (in-process)."""
 
+from conftest import MakeEvent, MakeKind
+from fastapi.testclient import TestClient
 
 # ---------- companies ----------
 
 
 def test_a_name_that_exists_is_refused_ignoring_case_whatever_the_type(
-    client, make_agency
-):
+    client: TestClient, make_agency: MakeKind
+) -> None:
     make_agency("Acme")
     for company_type in (
         "agency",
@@ -20,12 +22,14 @@ def test_a_name_that_exists_is_refused_ignoring_case_whatever_the_type(
         assert "already exists" in r.json()["detail"]
 
 
-def test_ids_never_collide(make_agency, make_client):
+def test_ids_never_collide(make_agency: MakeKind, make_client: MakeKind) -> None:
     make_agency("A.B")
     assert make_client("A B")["id"] == "a-b-2"
 
 
-def test_clients_via_agency_and_direct(client, make_agency, make_client):
+def test_clients_via_agency_and_direct(
+    client: TestClient, make_agency: MakeKind, make_client: MakeKind
+) -> None:
     make_agency("Acme")
     via, direct = make_client("Big", viaCompanyId="acme"), make_client("Direct Co")
     assert (via["viaCompanyId"], direct["viaCompanyId"]) == ("acme", None)
@@ -42,8 +46,11 @@ def test_clients_via_agency_and_direct(client, make_agency, make_client):
 
 
 def test_the_type_can_be_changed_unless_the_agency_is_still_in_use(
-    client, make_agency, make_client, make_event
-):
+    client: TestClient,
+    make_agency: MakeKind,
+    make_client: MakeKind,
+    make_event: MakeEvent,
+) -> None:
     make_agency("Oowlish")
     assert (
         client.patch("/api/companies/oowlish", json={"companyType": "client"}).json()[
@@ -64,8 +71,11 @@ def test_the_type_can_be_changed_unless_the_agency_is_still_in_use(
 
 
 def test_a_client_whose_events_came_through_an_agency_cannot_become_an_agency(
-    client, make_agency, make_client, make_event
-):
+    client: TestClient,
+    make_agency: MakeKind,
+    make_client: MakeKind,
+    make_event: MakeEvent,
+) -> None:
     make_agency("Acme")
     make_client("Big", viaCompanyId="acme")
     make_event(companyId="big", viaCompanyId="acme")
@@ -85,8 +95,8 @@ def test_a_client_whose_events_came_through_an_agency_cannot_become_an_agency(
 
 
 def test_deleting_a_company_that_still_has_events_is_refused_with_the_count(
-    client, make_agency, make_event
-):
+    client: TestClient, make_agency: MakeKind, make_event: MakeEvent
+) -> None:
     make_agency("Acme")
     make_event(companyId="acme")
     make_event(companyId="acme")
@@ -96,8 +106,11 @@ def test_deleting_a_company_that_still_has_events_is_refused_with_the_count(
 
 
 def test_an_agency_cannot_be_deleted_while_its_clients_have_events_through_it(
-    client, make_agency, make_client, make_event
-):
+    client: TestClient,
+    make_agency: MakeKind,
+    make_client: MakeKind,
+    make_event: MakeEvent,
+) -> None:
     make_agency("Acme")
     make_client("Big", viaCompanyId="acme")
     make_event(companyId="big", viaCompanyId="acme")
@@ -105,8 +118,8 @@ def test_an_agency_cannot_be_deleted_while_its_clients_have_events_through_it(
 
 
 def test_deleting_an_agency_without_events_makes_its_clients_direct(
-    client, make_agency, make_client
-):
+    client: TestClient, make_agency: MakeKind, make_client: MakeKind
+) -> None:
     make_agency("Acme")
     make_client("Big", viaCompanyId="acme")
     assert client.delete("/api/companies/acme").status_code == 204
@@ -114,8 +127,11 @@ def test_deleting_an_agency_without_events_makes_its_clients_direct(
 
 
 def test_company_label_is_derived_from_the_links(
-    client, make_agency, make_client, make_event
-):
+    client: TestClient,
+    make_agency: MakeKind,
+    make_client: MakeKind,
+    make_event: MakeEvent,
+) -> None:
     make_agency("Acme")
     make_client("Big")
     make_client("Direct Co")
@@ -133,7 +149,9 @@ def test_company_label_is_derived_from_the_links(
     assert labels == {"Acme Inc", "Acme Inc → Big"}  # follows a rename
 
 
-def test_event_validation(client, make_agency, make_client):
+def test_event_validation(
+    client: TestClient, make_agency: MakeKind, make_client: MakeKind
+) -> None:
     make_agency("Acme")
     make_client("Big")
     bad = [
@@ -172,8 +190,11 @@ def test_event_validation(client, make_agency, make_client):
 
 
 def test_a_patch_checks_the_links_with_the_ones_the_event_already_has(
-    client, make_agency, make_client, make_event
-):
+    client: TestClient,
+    make_agency: MakeKind,
+    make_client: MakeKind,
+    make_event: MakeEvent,
+) -> None:
     make_agency("Acme")
     make_agency("Other Agency")
     make_client("Big")
@@ -197,8 +218,11 @@ def test_a_patch_checks_the_links_with_the_ones_the_event_already_has(
 
 
 def test_the_agency_an_event_had_goes_when_its_company_is_no_longer_a_client(
-    client, make_agency, make_client, make_event
-):
+    client: TestClient,
+    make_agency: MakeKind,
+    make_client: MakeKind,
+    make_event: MakeEvent,
+) -> None:
     make_agency("Acme")
     make_agency("Other Agency")
     make_client("Big")
@@ -235,8 +259,11 @@ def test_the_agency_an_event_had_goes_when_its_company_is_no_longer_a_client(
 
 
 def test_passive_message_requires_a_company(
-    client, make_agency, make_client, make_event
-):
+    client: TestClient,
+    make_agency: MakeKind,
+    make_client: MakeKind,
+    make_event: MakeEvent,
+) -> None:
     make_agency("Acme")
     make_client("Direct Co")
     r = client.post(
@@ -254,8 +281,11 @@ def test_passive_message_requires_a_company(
 
 
 def test_the_company_requirement_also_holds_when_editing(
-    client, make_agency, make_client, make_event
-):
+    client: TestClient,
+    make_agency: MakeKind,
+    make_client: MakeKind,
+    make_event: MakeEvent,
+) -> None:
     make_agency("Acme")
     make_client("Direct Co")
     passive = make_event(event="passive_message", companyId="acme")
@@ -295,8 +325,11 @@ def test_the_company_requirement_also_holds_when_editing(
 
 
 def test_the_status_of_a_company_is_derived_from_its_latest_event(
-    client, make_agency, make_client, make_event
-):
+    client: TestClient,
+    make_agency: MakeKind,
+    make_client: MakeKind,
+    make_event: MakeEvent,
+) -> None:
     make_agency("Acme")
     make_client("Big")
 
@@ -328,8 +361,8 @@ def test_the_status_of_a_company_is_derived_from_its_latest_event(
 
 
 def test_closed_by_says_how_an_archived_company_was_closed(
-    client, make_agency, make_event
-):
+    client: TestClient, make_agency: MakeKind, make_event: MakeEvent
+) -> None:
     for name in (
         "Mute",
         "Answered",
@@ -385,8 +418,11 @@ def test_closed_by_says_how_an_archived_company_was_closed(
 
 
 def test_an_agency_is_archived_with_the_latest_event_of_its_clients(
-    client, make_agency, make_client, make_event
-):
+    client: TestClient,
+    make_agency: MakeKind,
+    make_client: MakeKind,
+    make_event: MakeEvent,
+) -> None:
     make_agency("Acme")
     make_client("Big")
     make_event(date="2026-10-01", event="note", companyId="big", viaCompanyId="acme")

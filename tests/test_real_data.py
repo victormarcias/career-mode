@@ -66,7 +66,7 @@ def leading_recruiters(notes):
     return values
 
 
-def test_event_recruiter_lines_hold_one_recruiter(real):
+def test_event_recruiter_lines_hold_one_recruiter(real) -> None:
     bad = [
         f"{e['id']} ({e.get('companyLabel')}): {value[:80]}"
         for e in real.get("/api/events").json()
@@ -79,7 +79,7 @@ def test_event_recruiter_lines_hold_one_recruiter(real):
     )
 
 
-def test_company_recruiters_hold_one_recruiter_each(real):
+def test_company_recruiters_hold_one_recruiter_each(real) -> None:
     bad = [
         f"{c['id']}: {value[:80]}"
         for c in real.get("/api/companies").json()
